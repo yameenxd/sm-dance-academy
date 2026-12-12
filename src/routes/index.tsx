@@ -147,10 +147,12 @@ function UniversalLinks({ className = "" }: { className?: string }) {
 function SmDanceAcademyPage() {
   const [trialLink, setTrialLink] = useState<string | null>(null);
   const [studioLink, setStudioLink] = useState<string | null>(null);
+  const [heroMuted, setHeroMuted] = useState(true);
   const [studioMuted, setStudioMuted] = useState(true);
   const [galleryFilter, setGalleryFilter] = useState<GalleryFilter>("All");
   const [lightboxItem, setLightboxItem] = useState<MediaItem | null>(null);
 
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
   const studioVideoRef = useRef<HTMLVideoElement | null>(null);
   const ambienceTrackRef = useRef<HTMLDivElement | null>(null);
   const [ambiencePaused, setAmbiencePaused] = useState(false);
@@ -191,6 +193,14 @@ function SmDanceAcademyPage() {
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [lightboxItem]);
+
+  function toggleHeroMute() {
+    const next = !heroMuted;
+    setHeroMuted(next);
+    if (heroVideoRef.current) {
+      heroVideoRef.current.muted = next;
+    }
+  }
 
   function toggleStudioMute() {
     const next = !studioMuted;
@@ -436,10 +446,9 @@ function SmDanceAcademyPage() {
         }
 
         .sm-btn-outline-light {
-          background: rgba(17, 17, 17, 0.45);
-          border-color: rgba(255, 255, 255, 0.45);
+          background: rgba(255, 255, 255, 0.06);
+          border-color: rgba(255, 255, 255, 0.32);
           color: #fff;
-          backdrop-filter: blur(6px);
         }
 
         .sm-btn-outline-light:hover {
@@ -456,40 +465,21 @@ function SmDanceAcademyPage() {
           background: #2b2927;
         }
 
-        /* Hero Section */
+        /* Hero Section — True Proportions Portrait Showcase */
         .sm-hero {
           position: relative;
-          min-height: 86vh;
-          display: flex;
-          align-items: flex-end;
-          background: var(--bg-obsidian);
+          background: radial-gradient(circle at 75% 45%, #231d16 0%, #111111 65%);
           color: #fff;
+          padding: 3.5rem 0 4.25rem;
+          border-bottom: 1px solid var(--border-dark);
           overflow: hidden;
         }
 
-        .sm-hero-video {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
-
-        .sm-hero-overlay {
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(
-            180deg,
-            rgba(17, 17, 17, 0.35) 0%,
-            rgba(17, 17, 17, 0.55) 55%,
-            rgba(17, 17, 17, 0.92) 100%
-          );
-        }
-
-        .sm-hero-content {
-          position: relative;
-          z-index: 2;
-          padding: 5rem 0 4.5rem;
+        .sm-hero-grid {
+          display: grid;
+          grid-template-columns: 1.15fr 0.85fr;
+          gap: 3rem;
+          align-items: center;
         }
 
         .sm-eyebrow {
@@ -503,19 +493,18 @@ function SmDanceAcademyPage() {
 
         .sm-hero h1 {
           font-family: var(--font-display);
-          font-size: clamp(2.8rem, 6.5vw, 5.4rem);
+          font-size: clamp(2.8rem, 5.8vw, 5rem);
           font-weight: 700;
           line-height: 0.98;
           letter-spacing: 0.03em;
-          margin: 0 0 1rem;
-          max-width: 14ch;
+          margin: 0 0 1.15rem;
         }
 
         .sm-hero-sub {
-          font-size: clamp(1rem, 1.6vw, 1.2rem);
-          line-height: 1.6;
-          color: rgba(255, 255, 255, 0.85);
-          max-width: 48ch;
+          font-size: clamp(1rem, 1.45vw, 1.15rem);
+          line-height: 1.65;
+          color: rgba(255, 255, 255, 0.82);
+          max-width: 46ch;
           margin: 0 0 2rem;
         }
 
@@ -530,17 +519,63 @@ function SmDanceAcademyPage() {
           display: inline-flex;
           align-items: center;
           gap: 0.45rem;
-          margin-top: 1.75rem;
+          margin-top: 1.85rem;
           color: rgba(255, 255, 255, 0.82);
           text-decoration: none;
           font-size: 0.82rem;
           letter-spacing: 0.04em;
           border-bottom: 1px solid rgba(198, 146, 75, 0.6);
-          padding-bottom: 0.2rem;
+          padding-bottom: 0.22rem;
         }
 
         .sm-ig-pill:hover {
           color: var(--accent-gold);
+        }
+
+        .sm-hero-stage {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+        }
+
+        .sm-hero-frame {
+          position: relative;
+          width: 100%;
+          max-width: 390px;
+          aspect-ratio: 9 / 16;
+          border-radius: 14px;
+          overflow: hidden;
+          background: #000;
+          border: 1px solid rgba(198, 146, 75, 0.45);
+          box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65);
+        }
+
+        .sm-hero-frame video {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          background: #000;
+          display: block;
+        }
+
+        .sm-hero-frame-bar {
+          position: absolute;
+          left: 0.85rem;
+          right: 0.85rem;
+          bottom: 0.85rem;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.5rem;
+          padding: 0.55rem 0.8rem;
+          background: rgba(17, 17, 17, 0.78);
+          backdrop-filter: blur(8px);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          border-radius: 999px;
+          font-size: 0.72rem;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: rgba(255, 255, 255, 0.85);
         }
 
         /* Section Common */
@@ -720,8 +755,8 @@ function SmDanceAcademyPage() {
           color: #111;
           border: none;
           border-radius: 999px;
-          padding: 0.4rem 0.9rem;
-          font-size: 0.76rem;
+          padding: 0.36rem 0.85rem;
+          font-size: 0.72rem;
           font-weight: 700;
           cursor: pointer;
           white-space: nowrap;
@@ -1136,10 +1171,15 @@ function SmDanceAcademyPage() {
         }
 
         @media (max-width: 920px) {
+          .sm-hero-grid,
           .sm-trial-grid,
           .sm-studio-split,
           .sm-ach-grid {
             grid-template-columns: 1fr;
+          }
+
+          .sm-hero-frame {
+            max-width: 340px;
           }
 
           .sm-studio-media {
@@ -1189,41 +1229,58 @@ function SmDanceAcademyPage() {
       </header>
 
       <main>
-        {/* 1. Home Hero Video */}
+        {/* 1. Home Hero Video (Balanced True-Proportion Portrait Frame) */}
         <section className="sm-hero" id="home" aria-labelledby="hero-heading">
-          <video
-            className="sm-hero-video"
-            src="/hero-banner.mp4"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-          />
-          <div className="sm-hero-overlay" />
-          <div className="sm-shell sm-hero-content">
-            <p className="sm-eyebrow">Performing Arts &amp; Training Studio</p>
-            <h1 id="hero-heading">SM DANCE ACADEMY</h1>
-            <p className="sm-hero-sub">
-              Step onto the floor where raw passion meets disciplined choreography. Join a trial
-              session or reserve our studio space for your next rehearsal.
-            </p>
-            <div className="sm-hero-actions">
-              <a className="sm-btn sm-btn-gold" href="#book-trial">
-                Book Trial Class <span aria-hidden="true">↗</span>
-              </a>
-              <a className="sm-btn sm-btn-outline-light" href="#book-studio">
-                Book Studio <span aria-hidden="true">↗</span>
+          <div className="sm-shell sm-hero-grid">
+            <div>
+              <p className="sm-eyebrow">Performing Arts &amp; Training Studio</p>
+              <h1 id="hero-heading">SM DANCE ACADEMY</h1>
+              <p className="sm-hero-sub">
+                Step onto the floor where raw passion meets disciplined choreography. Join a trial
+                session or reserve our studio space for your next rehearsal.
+              </p>
+              <div className="sm-hero-actions">
+                <a className="sm-btn sm-btn-gold" href="#book-trial">
+                  Book Trial Class <span aria-hidden="true">↗</span>
+                </a>
+                <a className="sm-btn sm-btn-outline-light" href="#book-studio">
+                  Book Studio <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+              <a
+                className="sm-ig-pill"
+                href={INSTAGRAM_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Follow @s_m_danceacademy on Instagram <span aria-hidden="true">↗</span>
               </a>
             </div>
-            <a
-              className="sm-ig-pill"
-              href={INSTAGRAM_LINK}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Follow @s_m_danceacademy on Instagram <span aria-hidden="true">↗</span>
-            </a>
+
+            <div className="sm-hero-stage">
+              <div className="sm-hero-frame">
+                <video
+                  ref={heroVideoRef}
+                  src="/hero-banner.mp4"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                />
+                <div className="sm-hero-frame-bar">
+                  <span>In Motion</span>
+                  <button
+                    type="button"
+                    className="sm-mute-btn"
+                    onClick={toggleHeroMute}
+                    aria-label={heroMuted ? "Unmute hero video" : "Mute hero video"}
+                  >
+                    {heroMuted ? "Unmute" : "Mute"}
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
