@@ -456,25 +456,45 @@ function SmDanceAcademyPage() {
           background: #2b2927;
         }
 
-        /* Full-Bleed Landscape Hero Focused on the Dancers */
+        /* Full-Bleed Landscape Hero — Less Zoom & Full Heads/Dancers Visible */
         .sm-hero {
           position: relative;
-          min-height: 88vh;
+          min-height: 92vh;
           display: flex;
           align-items: flex-end;
-          background: var(--bg-obsidian);
+          background: #0c0c0c;
           color: #fff;
           overflow: hidden;
         }
 
-        .sm-hero-video {
+        .sm-hero-stage-wrap {
           position: absolute;
           inset: 0;
-          width: 100%;
+          display: flex;
+          justify-content: center;
+          background: #0c0c0c;
+        }
+
+        .sm-hero-video {
+          width: min(1060px, 100%);
           height: 100%;
           object-fit: cover;
-          object-position: center 74%;
+          object-position: center 55%;
           filter: contrast(1.04) saturate(1.06);
+          mask-image: linear-gradient(
+            90deg,
+            transparent 0%,
+            black 10%,
+            black 90%,
+            transparent 100%
+          );
+          -webkit-mask-image: linear-gradient(
+            90deg,
+            transparent 0%,
+            black 10%,
+            black 90%,
+            transparent 100%
+          );
         }
 
         .sm-hero-overlay {
@@ -482,14 +502,15 @@ function SmDanceAcademyPage() {
           inset: 0;
           background: linear-gradient(
             90deg,
-            rgba(12, 12, 12, 0.84) 0%,
-            rgba(12, 12, 12, 0.45) 45%,
-            rgba(12, 12, 12, 0.12) 100%
+            rgba(12, 12, 12, 0.88) 0%,
+            rgba(12, 12, 12, 0.48) 38%,
+            rgba(12, 12, 12, 0.08) 72%,
+            rgba(12, 12, 12, 0.65) 100%
           ),
           linear-gradient(
             180deg,
-            rgba(12, 12, 12, 0.15) 0%,
-            rgba(12, 12, 12, 0.12) 65%,
+            rgba(12, 12, 12, 0.14) 0%,
+            rgba(12, 12, 12, 0.08) 65%,
             rgba(12, 12, 12, 0.72) 100%
           );
         }
@@ -517,7 +538,7 @@ function SmDanceAcademyPage() {
           letter-spacing: 0.03em;
           margin: 0 0 1rem;
           max-width: 13ch;
-          text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+          text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
         }
 
         .sm-hero-sub {
@@ -526,7 +547,7 @@ function SmDanceAcademyPage() {
           color: rgba(255, 255, 255, 0.92);
           max-width: 44ch;
           margin: 0 0 2rem;
-          text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+          text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
         }
 
         .sm-hero-actions {
@@ -1157,7 +1178,10 @@ function SmDanceAcademyPage() {
           }
 
           .sm-hero-video {
-            object-position: center 68%;
+            width: 100%;
+            object-position: center 52%;
+            mask-image: none;
+            -webkit-mask-image: none;
           }
         }
 
@@ -1203,17 +1227,19 @@ function SmDanceAcademyPage() {
       </header>
 
       <main>
-        {/* 1. Full-Bleed Hero Video Centered on the Dancers */}
+        {/* 1. Full-Bleed Hero Video Framed on the Dancers */}
         <section className="sm-hero" id="home" aria-labelledby="hero-heading">
-          <video
-            className="sm-hero-video"
-            src="/hero-banner.mp4"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-          />
+          <div className="sm-hero-stage-wrap">
+            <video
+              className="sm-hero-video"
+              src="/hero-banner.mp4"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+            />
+          </div>
           <div className="sm-hero-overlay" />
           <div className="sm-shell sm-hero-content">
             <p className="sm-eyebrow">Performing Arts &amp; Training Studio</p>
