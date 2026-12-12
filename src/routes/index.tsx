@@ -435,18 +435,6 @@ function SmDanceAcademyPage() {
           color: #fff;
         }
 
-        .sm-btn-outline-light {
-          background: rgba(17, 17, 17, 0.58);
-          border-color: rgba(255, 255, 255, 0.55);
-          color: #fff;
-          backdrop-filter: blur(6px);
-        }
-
-        .sm-btn-outline-light:hover {
-          background: #fff;
-          color: #111;
-        }
-
         .sm-btn-dark {
           background: var(--bg-obsidian);
           color: #fff;
@@ -536,9 +524,18 @@ function SmDanceAcademyPage() {
           font-weight: 700;
           line-height: 0.98;
           letter-spacing: 0.03em;
-          margin: 0 0 1.65rem;
+          margin: 0 0 0.85rem;
           max-width: 13ch;
           text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .sm-hero-sub {
+          font-size: clamp(0.95rem, 1.4vw, 1.12rem);
+          line-height: 1.55;
+          color: rgba(255, 255, 255, 0.92);
+          max-width: 38ch;
+          margin: 0 0 1.45rem;
+          text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
         }
 
         .sm-hero-actions {
@@ -1058,12 +1055,12 @@ function SmDanceAcademyPage() {
           color: var(--accent-gold);
         }
 
-        /* Footer & Mobile Bar */
+        /* Footer */
         .sm-footer {
           background: #0B0B0B;
           color: var(--ink-light);
           border-top: 1px solid var(--border-dark);
-          padding: 3rem 0 5.5rem;
+          padding: 3rem 0;
         }
 
         .sm-footer-inner {
@@ -1074,31 +1071,49 @@ function SmDanceAcademyPage() {
           gap: 1.5rem;
         }
 
-        .sm-mobile-bar {
+        /* Bottom-Right Floating Action Icon Stack (Call, WhatsApp, Instagram) */
+        .sm-fab-stack {
           position: fixed;
-          bottom: 0;
-          left: 0;
-          right: 0;
-          z-index: 45;
-          display: none;
-          grid-template-columns: repeat(4, 1fr);
-          background: rgba(17, 17, 17, 0.97);
-          border-top: 1px solid var(--border-dark);
-          backdrop-filter: blur(10px);
+          right: 1.1rem;
+          bottom: 1.15rem;
+          z-index: 50;
+          display: flex;
+          flex-direction: column;
+          gap: 0.65rem;
         }
 
-        .sm-mobile-bar a {
-          color: #fff;
+        .sm-fab {
+          width: 48px;
+          height: 48px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
           text-decoration: none;
-          font-size: 0.76rem;
-          font-weight: 600;
-          text-align: center;
-          padding: 0.85rem 0.25rem;
-          border-right: 1px solid rgba(255, 255, 255, 0.08);
+          color: #fff;
+          box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+          border: 1px solid rgba(255, 255, 255, 0.18);
+          transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .sm-mobile-bar a:last-child {
-          border-right: none;
+        .sm-fab:hover {
+          transform: translateY(-2px) scale(1.04);
+          box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55);
+        }
+
+        .sm-fab-call {
+          background: #181818;
+          color: var(--accent-gold);
+        }
+
+        .sm-fab-wa {
+          background: #25D366;
+          color: #fff;
+        }
+
+        .sm-fab-ig {
+          background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);
+          color: #fff;
         }
 
         /* Lightbox */
@@ -1157,16 +1172,16 @@ function SmDanceAcademyPage() {
           }
 
           .sm-hero-content {
-            padding: 2.25rem 0 3rem;
+            padding: 2rem 0 3rem;
           }
 
           .sm-hero-overlay {
             background: linear-gradient(
               180deg,
-              rgba(12, 12, 12, 0.84) 0%,
-              rgba(12, 12, 12, 0.45) 45%,
-              rgba(12, 12, 12, 0.05) 75%,
-              rgba(12, 12, 12, 0.25) 100%
+              rgba(12, 12, 12, 0.82) 0%,
+              rgba(12, 12, 12, 0.42) 44%,
+              rgba(12, 12, 12, 0.04) 72%,
+              rgba(12, 12, 12, 0.22) 100%
             );
           }
 
@@ -1183,10 +1198,6 @@ function SmDanceAcademyPage() {
             display: none;
           }
 
-          .sm-mobile-bar {
-            display: grid;
-          }
-
           .sm-form-grid {
             grid-template-columns: 1fr;
           }
@@ -1194,6 +1205,17 @@ function SmDanceAcademyPage() {
           .sm-trial-card,
           .sm-studio-form-card {
             padding: 1.5rem;
+          }
+
+          .sm-fab-stack {
+            right: 0.85rem;
+            bottom: 0.95rem;
+            gap: 0.55rem;
+          }
+
+          .sm-fab {
+            width: 44px;
+            height: 44px;
           }
         }
       `}</style>
@@ -1220,7 +1242,7 @@ function SmDanceAcademyPage() {
       </header>
 
       <main>
-        {/* 1. Full-Bleed Hero Video — Top-Aligned Content on Mobile, Clear Dancers Below */}
+        {/* 1. Clean Hero Banner — Academy Name, Description & Book Trial Class */}
         <section className="sm-hero" id="home" aria-labelledby="hero-heading">
           <div className="sm-hero-stage-wrap">
             <video
@@ -1237,20 +1259,12 @@ function SmDanceAcademyPage() {
           <div className="sm-shell sm-hero-content">
             <p className="sm-eyebrow">Performing Arts &amp; Training Studio</p>
             <h1 id="hero-heading">SM DANCE ACADEMY</h1>
+            <p className="sm-hero-sub">
+              Where raw passion meets disciplined choreography and expression.
+            </p>
             <div className="sm-hero-actions">
               <a className="sm-btn sm-btn-gold" href="#book-trial">
                 Book Trial Class <span aria-hidden="true">↗</span>
-              </a>
-              <a className="sm-btn sm-btn-outline-light" href="#book-studio">
-                Book Studio <span aria-hidden="true">↗</span>
-              </a>
-              <a
-                className="sm-btn sm-btn-outline-light"
-                href={INSTAGRAM_LINK}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Follow on Instagram <span aria-hidden="true">↗</span>
               </a>
             </div>
           </div>
@@ -1711,17 +1725,45 @@ function SmDanceAcademyPage() {
         </div>
       </footer>
 
-      {/* Mobile Sticky Quick-Action Bar */}
-      <div className="sm-mobile-bar" role="group" aria-label="Quick Contact Actions">
-        <a href={PHONE_LINK}>Call</a>
-        <a href={WHATSAPP_BASE} target="_blank" rel="noopener noreferrer">
-          WhatsApp
+      {/* Bottom-Right Floating Icon Stack: Call, WhatsApp, Instagram */}
+      <div className="sm-fab-stack" aria-label="Quick Contact Actions">
+        <a
+          className="sm-fab sm-fab-call"
+          href={PHONE_LINK}
+          aria-label="Call SM DANCE ACADEMY"
+          title="Call 09769892490"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+          </svg>
         </a>
-        <a href={DIRECTIONS_LINK} target="_blank" rel="noopener noreferrer">
-          Directions
+
+        <a
+          className="sm-fab sm-fab-wa"
+          href={WHATSAPP_BASE}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat on WhatsApp"
+          title="WhatsApp"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.59 5.95L0 24l6.33-1.66a11.87 11.87 0 0 0 5.73 1.46h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.46-8.41zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.85 9.85 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.46-4.44 9.88-9.89 9.88zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z" />
+          </svg>
         </a>
-        <a href={INSTAGRAM_LINK} target="_blank" rel="noopener noreferrer">
-          Instagram
+
+        <a
+          className="sm-fab sm-fab-ig"
+          href={INSTAGRAM_LINK}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Follow on Instagram"
+          title="Instagram"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+          </svg>
         </a>
       </div>
 
