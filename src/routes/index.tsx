@@ -436,7 +436,7 @@ function SmDanceAcademyPage() {
         }
 
         .sm-btn-outline-light {
-          background: rgba(17, 17, 17, 0.55);
+          background: rgba(17, 17, 17, 0.58);
           border-color: rgba(255, 255, 255, 0.55);
           color: #fff;
           backdrop-filter: blur(6px);
@@ -456,7 +456,7 @@ function SmDanceAcademyPage() {
           background: #2b2927;
         }
 
-        /* Full-Bleed Landscape Hero — Less Zoom & Full Heads/Dancers Visible */
+        /* Full-Bleed Landscape Hero Focused on the Dancers */
         .sm-hero {
           position: relative;
           min-height: 92vh;
@@ -502,16 +502,16 @@ function SmDanceAcademyPage() {
           inset: 0;
           background: linear-gradient(
             90deg,
-            rgba(12, 12, 12, 0.88) 0%,
-            rgba(12, 12, 12, 0.48) 38%,
+            rgba(12, 12, 12, 0.86) 0%,
+            rgba(12, 12, 12, 0.44) 38%,
             rgba(12, 12, 12, 0.08) 72%,
             rgba(12, 12, 12, 0.65) 100%
           ),
           linear-gradient(
             180deg,
-            rgba(12, 12, 12, 0.14) 0%,
-            rgba(12, 12, 12, 0.08) 65%,
-            rgba(12, 12, 12, 0.72) 100%
+            rgba(12, 12, 12, 0.25) 0%,
+            rgba(12, 12, 12, 0.06) 65%,
+            rgba(12, 12, 12, 0.55) 100%
           );
         }
 
@@ -536,42 +536,16 @@ function SmDanceAcademyPage() {
           font-weight: 700;
           line-height: 0.98;
           letter-spacing: 0.03em;
-          margin: 0 0 1rem;
+          margin: 0 0 1.65rem;
           max-width: 13ch;
           text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
-        }
-
-        .sm-hero-sub {
-          font-size: clamp(1rem, 1.5vw, 1.15rem);
-          line-height: 1.6;
-          color: rgba(255, 255, 255, 0.92);
-          max-width: 44ch;
-          margin: 0 0 2rem;
-          text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
         }
 
         .sm-hero-actions {
           display: flex;
           flex-wrap: wrap;
           align-items: center;
-          gap: 0.9rem;
-        }
-
-        .sm-ig-pill {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.45rem;
-          margin-top: 1.65rem;
-          color: rgba(255, 255, 255, 0.9);
-          text-decoration: none;
-          font-size: 0.82rem;
-          letter-spacing: 0.04em;
-          border-bottom: 1px solid rgba(198, 146, 75, 0.75);
-          padding-bottom: 0.2rem;
-        }
-
-        .sm-ig-pill:hover {
-          color: var(--accent-gold);
+          gap: 0.85rem;
         }
 
         /* Section Common */
@@ -1177,6 +1151,25 @@ function SmDanceAcademyPage() {
             min-height: 400px;
           }
 
+          .sm-hero {
+            align-items: flex-start;
+            min-height: 88vh;
+          }
+
+          .sm-hero-content {
+            padding: 2.25rem 0 3rem;
+          }
+
+          .sm-hero-overlay {
+            background: linear-gradient(
+              180deg,
+              rgba(12, 12, 12, 0.84) 0%,
+              rgba(12, 12, 12, 0.45) 45%,
+              rgba(12, 12, 12, 0.05) 75%,
+              rgba(12, 12, 12, 0.25) 100%
+            );
+          }
+
           .sm-hero-video {
             width: 100%;
             object-position: center 52%;
@@ -1227,7 +1220,7 @@ function SmDanceAcademyPage() {
       </header>
 
       <main>
-        {/* 1. Full-Bleed Hero Video Framed on the Dancers */}
+        {/* 1. Full-Bleed Hero Video — Top-Aligned Content on Mobile, Clear Dancers Below */}
         <section className="sm-hero" id="home" aria-labelledby="hero-heading">
           <div className="sm-hero-stage-wrap">
             <video
@@ -1244,10 +1237,6 @@ function SmDanceAcademyPage() {
           <div className="sm-shell sm-hero-content">
             <p className="sm-eyebrow">Performing Arts &amp; Training Studio</p>
             <h1 id="hero-heading">SM DANCE ACADEMY</h1>
-            <p className="sm-hero-sub">
-              Step onto the floor where raw passion meets disciplined choreography. Join a trial
-              session or reserve our studio space for your next rehearsal.
-            </p>
             <div className="sm-hero-actions">
               <a className="sm-btn sm-btn-gold" href="#book-trial">
                 Book Trial Class <span aria-hidden="true">↗</span>
@@ -1255,15 +1244,15 @@ function SmDanceAcademyPage() {
               <a className="sm-btn sm-btn-outline-light" href="#book-studio">
                 Book Studio <span aria-hidden="true">↗</span>
               </a>
+              <a
+                className="sm-btn sm-btn-outline-light"
+                href={INSTAGRAM_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Follow on Instagram <span aria-hidden="true">↗</span>
+              </a>
             </div>
-            <a
-              className="sm-ig-pill"
-              href={INSTAGRAM_LINK}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Follow @s_m_danceacademy on Instagram <span aria-hidden="true">↗</span>
-            </a>
           </div>
         </section>
 
