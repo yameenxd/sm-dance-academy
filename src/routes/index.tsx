@@ -422,6 +422,7 @@ function StageCurtainIntro({ onComplete }: { onComplete: () => void }) {
 
 function SmDanceAcademyPage() {
   const [activePage, setActivePage] = useState<PageView>("home");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showCurtain, setShowCurtain] = useState(true);
   const [curtainKey, setCurtainKey] = useState(0);
   const [demoSubmittedUrl, setDemoSubmittedUrl] = useState<string | null>(null);
@@ -430,10 +431,28 @@ function SmDanceAcademyPage() {
 
   function navigateTo(page: PageView) {
     setActivePage(page);
+    setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function goToAboutMaster() {
+    setMobileMenuOpen(false);
+    if (activePage !== "home") {
+      setActivePage("home");
+      window.setTimeout(() => {
+        document
+          .getElementById("about-master")
+          ?.scrollIntoView({ behavior: "smooth" });
+      }, 80);
+    } else {
+      document
+        .getElementById("about-master")
+        ?.scrollIntoView({ behavior: "smooth" });
+    }
+  }
+
   function replayCurtain() {
+    setMobileMenuOpen(false);
     setCurtainKey((k) => k + 1);
     setShowCurtain(true);
   }
@@ -671,12 +690,12 @@ function SmDanceAcademyPage() {
           }
         }
 
-        /* Top Navigation Bar */
+        /* Top Navigation Bar — Clean Zero-Gap Responsive Header */
         .sm-navbar {
           position: sticky;
           top: 0;
           z-index: 40;
-          background: rgba(250, 247, 242, 0.94);
+          background: rgba(250, 247, 242, 0.96);
           backdrop-filter: blur(12px);
           border-bottom: 1px solid var(--border);
         }
@@ -686,19 +705,20 @@ function SmDanceAcademyPage() {
           align-items: center;
           justify-content: space-between;
           gap: 1rem;
-          padding: 0.85rem 0;
+          padding: 0.8rem 0;
         }
 
         .sm-brand {
           display: flex;
           align-items: center;
-          gap: 0.75rem;
+          gap: 0.72rem;
           background: none;
           border: none;
           padding: 0;
           cursor: pointer;
           text-align: left;
           color: var(--navy);
+          flex-shrink: 0;
         }
 
         .sm-brand-logo {
@@ -711,33 +731,32 @@ function SmDanceAcademyPage() {
           flex-shrink: 0;
         }
 
+        .sm-brand-text {
+          display: flex;
+          flex-direction: column;
+        }
+
         .sm-brand-text strong {
-          display: block;
           font-family: var(--font-serif);
-          font-size: 1.15rem;
+          font-size: 1.18rem;
           font-weight: 700;
-          line-height: 1.05;
+          line-height: 1.08;
           color: var(--navy);
+          white-space: nowrap;
         }
 
         .sm-brand-text span {
-          display: block;
-          font-size: 0.72rem;
+          font-size: 0.74rem;
           font-weight: 500;
           color: var(--ink-muted);
-          margin-top: 0.12rem;
+          margin-top: 0.1rem;
+          white-space: nowrap;
         }
 
         .sm-nav-links {
           display: flex;
           align-items: center;
-          gap: 1.35rem;
-          overflow-x: auto;
-          scrollbar-width: none;
-        }
-
-        .sm-nav-links::-webkit-scrollbar {
-          display: none;
+          gap: 1.45rem;
         }
 
         .sm-nav-btn {
@@ -781,6 +800,7 @@ function SmDanceAcademyPage() {
           font-weight: 600;
           cursor: pointer;
           white-space: nowrap;
+          flex-shrink: 0;
           transition: all 0.2s ease;
         }
 
@@ -789,11 +809,96 @@ function SmDanceAcademyPage() {
           transform: translateY(-1px);
         }
 
+        /* Mobile Menu Pill Button & Dropdown Drawer */
+        .sm-menu-toggle {
+          display: none;
+          align-items: center;
+          gap: 0.55rem;
+          background: transparent;
+          color: var(--navy);
+          border: 1.5px solid var(--navy);
+          border-radius: 999px;
+          padding: 0.52rem 1.05rem;
+          font-family: var(--font-sans);
+          font-size: 0.88rem;
+          font-weight: 700;
+          cursor: pointer;
+          white-space: nowrap;
+          flex-shrink: 0;
+        }
+
+        .sm-menu-bars {
+          display: inline-flex;
+          flex-direction: column;
+          gap: 4px;
+          width: 16px;
+        }
+
+        .sm-menu-bars span {
+          display: block;
+          height: 1.8px;
+          width: 100%;
+          background: var(--navy);
+          border-radius: 2px;
+          transition: transform 0.2s ease;
+        }
+
+        .sm-mobile-drawer {
+          display: none;
+          background: var(--bg-cream);
+          border-top: 1px solid var(--border);
+          padding: 1rem 1.25rem 1.35rem;
+        }
+
+        .sm-mobile-drawer.is-open {
+          display: block;
+        }
+
+        .sm-mobile-drawer-list {
+          display: flex;
+          flex-direction: column;
+          gap: 0.25rem;
+        }
+
+        .sm-mobile-drawer-link {
+          background: none;
+          border: none;
+          text-align: left;
+          padding: 0.72rem 0.5rem;
+          font-family: var(--font-sans);
+          font-size: 0.96rem;
+          font-weight: 600;
+          color: var(--navy);
+          border-bottom: 1px solid rgba(20, 33, 61, 0.07);
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .sm-mobile-drawer-link.is-active {
+          color: var(--gold);
+        }
+
+        .sm-mobile-drawer-cta {
+          margin-top: 0.85rem;
+          width: 100%;
+          background: var(--navy);
+          color: #fff;
+          border: none;
+          border-radius: 999px;
+          padding: 0.85rem 1.25rem;
+          font-family: var(--font-sans);
+          font-size: 0.92rem;
+          font-weight: 600;
+          cursor: pointer;
+        }
+
         /* Editorial Hero Section */
         .sm-hero {
           position: relative;
           overflow: hidden;
-          padding: 4.5rem 0 5rem;
+          padding: 3.75rem 0 4.75rem;
           background: radial-gradient(circle at 80% 30%, #f5efe4 0%, var(--bg-cream) 65%);
         }
 
@@ -878,6 +983,7 @@ function SmDanceAcademyPage() {
           text-decoration: none;
           display: inline-flex;
           align-items: center;
+          justify-content: center;
           gap: 0.5rem;
           transition: all 0.2s ease;
         }
@@ -900,6 +1006,7 @@ function SmDanceAcademyPage() {
           text-decoration: none;
           display: inline-flex;
           align-items: center;
+          justify-content: center;
           gap: 0.5rem;
           transition: all 0.2s ease;
         }
@@ -1719,7 +1826,7 @@ function SmDanceAcademyPage() {
         .sm-footer {
           background: var(--navy-deep);
           color: rgba(255, 255, 255, 0.78);
-          padding: 3rem 0;
+          padding: 3rem 0 6rem;
           margin-top: 2rem;
         }
 
@@ -1754,7 +1861,7 @@ function SmDanceAcademyPage() {
           color: var(--gold-light);
         }
 
-        /* Floating Quick Buttons */
+        /* Desktop Floating Quick Action Buttons */
         .sm-fab-wrap {
           position: fixed;
           right: 1.15rem;
@@ -1781,6 +1888,64 @@ function SmDanceAcademyPage() {
 
         .sm-fab:hover {
           transform: translateY(-2px);
+        }
+
+        /* Mobile Bottom Action Bar (like reference screenshot) */
+        .sm-mobile-bottom-bar {
+          display: none;
+          position: fixed;
+          left: 0.75rem;
+          right: 0.75rem;
+          bottom: 0.75rem;
+          z-index: 48;
+          background: rgba(255, 255, 255, 0.96);
+          backdrop-filter: blur(10px);
+          border: 1px solid var(--border);
+          border-radius: 999px;
+          padding: 0.38rem;
+          gap: 0.5rem;
+          box-shadow: 0 14px 32px rgba(20, 33, 61, 0.18);
+        }
+
+        .sm-mobile-bar-demo {
+          flex: 1;
+          background: var(--navy);
+          color: #fff;
+          border: none;
+          border-radius: 999px;
+          padding: 0.78rem 1rem;
+          font-family: var(--font-sans);
+          font-size: 0.88rem;
+          font-weight: 600;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.45rem;
+        }
+
+        .sm-mobile-bar-call {
+          background: #fff;
+          color: var(--navy);
+          border: 1.5px solid rgba(20, 33, 61, 0.24);
+          border-radius: 999px;
+          padding: 0.78rem 1.25rem;
+          font-family: var(--font-sans);
+          font-size: 0.88rem;
+          font-weight: 700;
+          text-decoration: none;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.45rem;
+        }
+
+        .sm-live-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: #22c55e;
+          display: inline-block;
         }
 
         /* Lightbox */
@@ -1820,7 +1985,16 @@ function SmDanceAcademyPage() {
           background: #000;
         }
 
-        @media (max-width: 960px) {
+        @media (max-width: 1024px) {
+          .sm-nav-links,
+          .sm-nav-cta {
+            display: none;
+          }
+
+          .sm-menu-toggle {
+            display: inline-flex;
+          }
+
           .sm-hero-grid,
           .sm-master-grid {
             grid-template-columns: 1fr;
@@ -1844,6 +2018,32 @@ function SmDanceAcademyPage() {
         }
 
         @media (max-width: 640px) {
+          .sm-container {
+            width: min(1200px, 100% - 2rem);
+          }
+
+          .sm-hero {
+            padding: 2.25rem 0 3.5rem;
+          }
+
+          .sm-hero-buttons {
+            flex-direction: column;
+            width: 100%;
+          }
+
+          .sm-hero-buttons .sm-btn-primary,
+          .sm-hero-buttons .sm-btn-outline {
+            width: 100%;
+          }
+
+          .sm-fab-wrap {
+            display: none;
+          }
+
+          .sm-mobile-bottom-bar {
+            display: flex;
+          }
+
           .sm-action-grid,
           .sm-cat-grid,
           .sm-awards-grid,
@@ -1872,7 +2072,7 @@ function SmDanceAcademyPage() {
         />
       )}
 
-      {/* Header */}
+      {/* Header — Zero Gap, Clean Brand + Menu Toggle on Mobile */}
       <header className="sm-navbar">
         <div className="sm-container sm-navbar-inner">
           <button
@@ -1923,20 +2123,7 @@ function SmDanceAcademyPage() {
             <button
               type="button"
               className="sm-nav-btn"
-              onClick={() => {
-                if (activePage !== "home") {
-                  navigateTo("home");
-                  window.setTimeout(() => {
-                    document
-                      .getElementById("about-master")
-                      ?.scrollIntoView({ behavior: "smooth" });
-                  }, 80);
-                } else {
-                  document
-                    .getElementById("about-master")
-                    ?.scrollIntoView({ behavior: "smooth" });
-                }
-              }}
+              onClick={goToAboutMaster}
             >
               About Maddy Kasare
             </button>
@@ -1955,6 +2142,89 @@ function SmDanceAcademyPage() {
             onClick={() => navigateTo("demo")}
           >
             Book a free demo
+          </button>
+
+          <button
+            type="button"
+            className="sm-menu-toggle"
+            aria-expanded={mobileMenuOpen}
+            aria-label="Toggle navigation menu"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            <span className="sm-menu-bars" aria-hidden="true">
+              <span />
+              <span />
+            </span>
+            <span>{mobileMenuOpen ? "Close" : "Menu"}</span>
+          </button>
+        </div>
+
+        {/* Mobile Slide-Down Drawer */}
+        <div className={`sm-mobile-drawer ${mobileMenuOpen ? "is-open" : ""}`}>
+          <div className="sm-mobile-drawer-list">
+            <button
+              type="button"
+              className={`sm-mobile-drawer-link ${activePage === "home" ? "is-active" : ""}`}
+              onClick={() => navigateTo("home")}
+            >
+              <span>Home</span>
+              <span>→</span>
+            </button>
+            <button
+              type="button"
+              className={`sm-mobile-drawer-link ${activePage === "fees" ? "is-active" : ""}`}
+              onClick={() => navigateTo("fees")}
+            >
+              <span>Classes &amp; Fees</span>
+              <span>→</span>
+            </button>
+            <button
+              type="button"
+              className={`sm-mobile-drawer-link ${activePage === "rental" ? "is-active" : ""}`}
+              onClick={() => navigateTo("rental")}
+            >
+              <span>Studio Rental</span>
+              <span>→</span>
+            </button>
+            <button
+              type="button"
+              className={`sm-mobile-drawer-link ${activePage === "achievements" ? "is-active" : ""}`}
+              onClick={() => navigateTo("achievements")}
+            >
+              <span>Achievements</span>
+              <span>→</span>
+            </button>
+            <button
+              type="button"
+              className={`sm-mobile-drawer-link ${activePage === "videos" ? "is-active" : ""}`}
+              onClick={() => navigateTo("videos")}
+            >
+              <span>Photos &amp; Videos</span>
+              <span>→</span>
+            </button>
+            <button
+              type="button"
+              className="sm-mobile-drawer-link"
+              onClick={goToAboutMaster}
+            >
+              <span>About Maddy Kasare</span>
+              <span>→</span>
+            </button>
+            <button
+              type="button"
+              className={`sm-mobile-drawer-link ${activePage === "branch" ? "is-active" : ""}`}
+              onClick={() => navigateTo("branch")}
+            >
+              <span>Branch &amp; Directions</span>
+              <span>→</span>
+            </button>
+          </div>
+          <button
+            type="button"
+            className="sm-mobile-drawer-cta"
+            onClick={() => navigateTo("demo")}
+          >
+            Book a free demo class
           </button>
         </div>
       </header>
@@ -3319,7 +3589,7 @@ function SmDanceAcademyPage() {
         </div>
       </footer>
 
-      {/* Floating Quick Action Buttons */}
+      {/* Desktop Floating Quick Action Buttons */}
       <div className="sm-fab-wrap" aria-label="Quick contact">
         <a
           href={PHONE_LINK}
@@ -3354,6 +3624,22 @@ function SmDanceAcademyPage() {
           title="Instagram"
         >
           ◎
+        </a>
+      </div>
+
+      {/* Mobile Bottom Action Pill Bar */}
+      <div className="sm-mobile-bottom-bar" aria-label="Mobile quick actions">
+        <button
+          type="button"
+          className="sm-mobile-bar-demo"
+          onClick={() => navigateTo("demo")}
+        >
+          <span>💬</span>
+          <span>Book free demo</span>
+        </button>
+        <a href={PHONE_LINK} className="sm-mobile-bar-call">
+          <span className="sm-live-dot" />
+          <span>Call</span>
         </a>
       </div>
 
