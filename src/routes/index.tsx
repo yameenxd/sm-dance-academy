@@ -1,35 +1,101 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
+const PHONE_DISPLAY = "+91 97698 92490";
 const PHONE_LINK = "tel:+919769892490";
 const WHATSAPP_BASE = "https://wa.me/919769892490";
 const DIRECTIONS_LINK = "https://maps.app.goo.gl/3D3hLuCiwQziomPJ8";
 const INSTAGRAM_LINK = "https://www.instagram.com/s_m_danceacademy/";
+const STUDIO_ADDRESS =
+  "No. 1, Hanuman Mandir, beside Badhwar Park, Machimar Nagar Colony, Cuffe Parade, Mumbai, Maharashtra 400005";
 
 function buildWhatsAppUrl(message: string): string {
   return `${WHATSAPP_BASE}?text=${encodeURIComponent(message)}`;
 }
 
+type PageView =
+  | "home"
+  | "fees"
+  | "rental"
+  | "demo"
+  | "achievements"
+  | "videos"
+  | "branch";
+
 type MediaItem =
-  | {
-      type: "video";
-      src: string;
-      title: string;
-      subtitle: string;
-    }
-  | {
-      type: "image";
-      src: string;
-      title: string;
-      subtitle: string;
-    };
+  | { type: "video"; src: string; title: string; subtitle: string }
+  | { type: "image"; src: string; title: string; subtitle: string };
+
+const regularMonthlyClasses = [
+  { name: "Kids Dance", fee: "₹1,200", note: "Fun rhythm, coordination & stage confidence" },
+  { name: "Adult Dance", fee: "₹2,000", note: "High-energy choreography, groove & technique" },
+  { name: "Ladies Dance", fee: "₹1,500", note: "Dedicated ladies batch for fitness & expression" },
+  { name: "Ladies Zumba", fee: "₹1,200", note: "Cardio dance workout in an energetic group" },
+];
+
+const privateClasses = [
+  {
+    type: "Online Private",
+    fee: "₹700 / hour",
+    detail: "1-on-1 live personalized choreography & technique training from anywhere.",
+  },
+  {
+    type: "Studio Private",
+    fee: "₹800 / hour",
+    detail: "Dedicated 1-on-1 session at our fully air-conditioned Cuffe Parade studio.",
+  },
+  {
+    type: "Home Private",
+    fee: "₹1,000 / hour",
+    detail: "Personal home coaching for individuals, weddings, or private events.",
+  },
+];
+
+const weekendSpecialBatches = [
+  {
+    batch: "Saturday Only",
+    classes: "4 classes / month",
+    fee: "₹1,500",
+    detail: "Focused weekend training session every Saturday.",
+  },
+  {
+    batch: "Sunday Only",
+    classes: "4 classes / month",
+    fee: "₹1,500",
+    detail: "Focused weekend training session every Sunday.",
+  },
+  {
+    batch: "Saturday + Sunday",
+    classes: "8 classes / month",
+    fee: "₹2,500",
+    detail: "Complete weekend intensive across both Saturday & Sunday.",
+  },
+];
+
+const studioRentalPackages = [
+  {
+    duration: "1 Hour",
+    fee: "₹1,500",
+    idealFor: "Solo rehearsals, auditions & quick dance reels",
+  },
+  {
+    duration: "3 Hours",
+    fee: "₹4,000",
+    idealFor: "Group choreography, workshops & content shoots",
+  },
+  {
+    duration: "5 Hours",
+    fee: "₹6,500",
+    idealFor: "Full crew rehearsals, production shoots & masterclasses",
+  },
+];
 
 const ambienceSlides = [
   {
     src: "/ambience-1.png",
     tag: "01 · MAIN FLOOR",
     title: "Expansive Mirrored Training Floor",
-    caption: "Full-wall acoustic mirrors and spacious floor geometry built for clean formations and focus.",
+    caption: "Full-wall acoustic mirrors and spacious floor geometry built for clean formations.",
   },
   {
     src: "/ambience-2.png",
@@ -47,7 +113,7 @@ const ambienceSlides = [
     src: "/ambience-4.png",
     tag: "04 · STUDIO SPACE",
     title: "Built for Rhythm & Precision",
-    caption: "Thoughtfully designed interiors supporting intensive workshops, solo practice, and group choreography.",
+    caption: "Thoughtfully designed interiors supporting intensive workshops and group choreography.",
   },
   {
     src: "/ambience-5.png",
@@ -89,50 +155,66 @@ const ambienceSlides = [
     src: "/ambience-11.png",
     tag: "11 · SM DANCE ACADEMY",
     title: "Where Passion Meets Discipline",
-    caption: "Every corner of the studio is built to elevate your craft from day one.",
+    caption: "Every corner of our Cuffe Parade studio is built to elevate your craft from day one.",
   },
 ];
 
 const achievementItems = [
   {
     src: "/ach-1.png",
+    year: "MILESTONE",
     title: "Championship Honour I",
-    subtitle: "SM DANCE ACADEMY Milestone",
+    description:
+      "Recognized for outstanding choreography, stage presence, and disciplined team synchronization.",
   },
   {
     src: "/ach-2.png",
+    year: "STAGE HONOUR",
     title: "Stage Excellence Award",
-    subtitle: "Performance Recognition",
+    description:
+      "Celebrated for dynamic live stage execution and high-energy group formations.",
   },
   {
     src: "/ach-3.png",
+    year: "CREW SHOWCASE",
     title: "Crew Showcase Victory",
-    subtitle: "Team Choreography",
+    description:
+      "SM Dance Academy performers delivering precision, musicality, and crowd-winning energy.",
   },
   {
     src: "/ach-4.png",
+    year: "REGIONAL",
     title: "Regional Dance Honours",
-    subtitle: "Academy Pride",
+    description:
+      "Bringing pride to Cuffe Parade and Mumbai through dedicated practice and mentorship.",
   },
   {
     src: "/ach-5.png",
+    year: "SPOTLIGHT",
     title: "Spotlight Performance",
-    subtitle: "Live Stage Milestone",
+    description:
+      "Students stepping into the spotlight with confidence built inside the studio.",
   },
   {
     src: "/ach-6.png",
+    year: "TROPHY",
     title: "Academy Trophy Collection",
-    subtitle: "Competitive Distinction",
+    description:
+      "A growing wall of trophies earned across inter-academy and city-wide competitions.",
   },
   {
     src: "/ach-7.png",
+    year: "MENTORSHIP",
     title: "Dancer & Mentor Recognition",
-    subtitle: "Artistic Achievement",
+    description:
+      "Guided by Maddy Kasare from foundational steps to competitive stage readiness.",
   },
   {
     src: "/ach-8.png",
+    year: "FINALE",
     title: "Grand Showcase Finale",
-    subtitle: "SM DANCE ACADEMY Legacy",
+    description:
+      "Memorable finale performances uniting kids, adults, and crew batches on one stage.",
   },
 ];
 
@@ -140,54 +222,73 @@ const galleryVideos: MediaItem[] = [
   {
     type: "video",
     src: "/vid-1.mp4",
-    title: "Studio Choreography Reel I",
+    title: "Studio Choreography I",
     subtitle: "Performance & Rhythm Showcase",
   },
   {
     type: "video",
     src: "/vid-2.mp4",
-    title: "Studio Choreography Reel II",
+    title: "Studio Choreography II",
     subtitle: "Energy & Precision in Motion",
   },
   {
     type: "video",
     src: "/vid-3.mp4",
-    title: "Studio Choreography Reel III",
+    title: "Studio Choreography III",
     subtitle: "Synchronization & Groove",
   },
   {
     type: "video",
     src: "/vid-4.mp4",
-    title: "Studio Choreography Reel IV",
+    title: "Studio Choreography IV",
     subtitle: "Floorwork & Dynamics",
   },
   {
     type: "video",
     src: "/vid-5.mp4",
-    title: "Studio Choreography Reel V",
+    title: "Studio Choreography V",
     subtitle: "Crew Energy & Musicality",
   },
   {
     type: "video",
     src: "/vid-6.mp4",
-    title: "Studio Choreography Reel VI",
-    subtitle: "SM DANCE ACADEMY Showcase",
+    title: "Studio Choreography VI",
+    subtitle: "SM Dance Academy Showcase",
+  },
+];
+
+const parentReviews = [
+  {
+    quote:
+      "“Children and beginners build real confidence on stage within weeks. Every session is structured, energetic, and welcoming.”",
+    tag: "Stage confidence",
+  },
+  {
+    quote:
+      "“Maddy Kasare and his team break down every step clearly so students of all ages enjoy learning and improving fast.”",
+    tag: "Choreography they love",
+  },
+  {
+    quote:
+      "“Clean, fully air-conditioned studio in Cuffe Parade with genuine opportunities to perform at shows and competitions.”",
+    tag: "Real chances to perform",
   },
 ];
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "SM DANCE ACADEMY | Performing Arts & Dance Studio" },
+      { title: "SM Dance Academy | Cuffe Parade, Mumbai" },
       {
         name: "description",
         content:
-          "SM DANCE ACADEMY — Book a trial dance class, reserve studio space, and explore our training ambience and achievements.",
+          "SM Dance Academy in Cuffe Parade, Mumbai led by Maddy Kasare. Kids Dance, Adult Dance, Ladies Dance & Zumba, Private Batches, and Studio Rental.",
       },
-      { property: "og:title", content: "SM DANCE ACADEMY" },
+      { property: "og:title", content: "SM Dance Academy | Cuffe Parade, Mumbai" },
       {
         property: "og:description",
-        content: "Movement, discipline, and rhythm. Book your trial class or reserve our studio.",
+        content:
+          "Dance classes that build confidence on stage. Book a free demo class or reserve our air-conditioned studio in Cuffe Parade.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -195,114 +296,140 @@ export const Route = createFileRoute("/")({
   component: SmDanceAcademyPage,
 });
 
-function UniversalLinks({ className = "" }: { className?: string }) {
+function StageCurtainIntro({ onComplete }: { onComplete: () => void }) {
+  const [stage, setStage] = useState<"glow" | "open" | "done">("glow");
+
+  useEffect(() => {
+    const openTimer = window.setTimeout(() => {
+      setStage("open");
+    }, 1350);
+
+    const doneTimer = window.setTimeout(() => {
+      setStage("done");
+      onComplete();
+    }, 2650);
+
+    return () => {
+      window.clearTimeout(openTimer);
+      window.clearTimeout(doneTimer);
+    };
+  }, [onComplete]);
+
+  if (stage === "done") return null;
+
   return (
-    <div className={`sm-universal-links ${className}`}>
-      <a href={PHONE_LINK}>Call 09769892490</a>
-      <a href={WHATSAPP_BASE} target="_blank" rel="noopener noreferrer">
-        WhatsApp
-      </a>
-      <a href={DIRECTIONS_LINK} target="_blank" rel="noopener noreferrer">
-        Directions
-      </a>
-      <a href={INSTAGRAM_LINK} target="_blank" rel="noopener noreferrer">
-        Instagram
-      </a>
+    <div
+      className={`sm-curtain-overlay ${stage === "open" ? "is-open" : ""}`}
+      aria-hidden="true"
+    >
+      <div className="sm-curtain-panel sm-curtain-left" />
+      <div className="sm-curtain-panel sm-curtain-right" />
+      <div className="sm-curtain-seam" />
+      <div className="sm-curtain-emblem">
+        <div className="sm-curtain-ring">
+          <img src="/logo.png" alt="SM Dance Academy Logo" />
+        </div>
+        <p className="sm-curtain-label">SM DANCE ACADEMY</p>
+      </div>
+      <button
+        type="button"
+        className="sm-curtain-skip"
+        onClick={() => {
+          setStage("done");
+          onComplete();
+        }}
+      >
+        Enter Studio →
+      </button>
     </div>
   );
 }
 
 function SmDanceAcademyPage() {
-  const [trialLink, setTrialLink] = useState<string | null>(null);
-  const [studioLink, setStudioLink] = useState<string | null>(null);
-  const [studioMuted, setStudioMuted] = useState(true);
+  const [activePage, setActivePage] = useState<PageView>("home");
+  const [showCurtain, setShowCurtain] = useState(true);
+  const [curtainKey, setCurtainKey] = useState(0);
+  const [demoSubmittedUrl, setDemoSubmittedUrl] = useState<string | null>(null);
+  const [rentalSubmittedUrl, setRentalSubmittedUrl] = useState<string | null>(null);
   const [lightboxItem, setLightboxItem] = useState<MediaItem | null>(null);
 
-  const studioVideoRef = useRef<HTMLVideoElement | null>(null);
-  const ambienceTrackRef = useRef<HTMLDivElement | null>(null);
-
-  function toggleStudioMute() {
-    const next = !studioMuted;
-    setStudioMuted(next);
-    if (studioVideoRef.current) {
-      studioVideoRef.current.muted = next;
-    }
+  function navigateTo(page: PageView) {
+    setActivePage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function scrollAmbience(direction: "prev" | "next") {
-    const track = ambienceTrackRef.current;
-    if (!track) return;
-    const delta = direction === "next" ? 380 : -380;
-    track.scrollBy({ left: delta, behavior: "smooth" });
+  function replayCurtain() {
+    setCurtainKey((k) => k + 1);
+    setShowCurtain(true);
   }
 
-  function handleTrialSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleDemoSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const name = String(fd.get("studentName") ?? "").trim();
+    const studentName = String(fd.get("studentName") ?? "").trim();
     const ageGroup = String(fd.get("ageGroup") ?? "").trim();
     const phone = String(fd.get("phone") ?? "").trim();
-    const interest = String(fd.get("interest") ?? "").trim();
-    const timeWindow = String(fd.get("timeWindow") ?? "").trim();
+    const batchCategory = String(fd.get("batchCategory") ?? "").trim();
+    const preferredTiming = String(fd.get("preferredTiming") ?? "").trim();
 
     const msg = [
-      "Hello SM DANCE ACADEMY, I would like to book a Trial Class:",
-      `• Student Name: ${name}`,
+      "Hello SM Dance Academy, I would like to book a Free Demo Class:",
+      `• Student Name: ${studentName}`,
       `• Age Group: ${ageGroup}`,
       `• Phone: ${phone}`,
-      `• Dance Interest / Level: ${interest}`,
-      `• Preferred Time: ${timeWindow}`,
+      `• Class Category: ${batchCategory}`,
+      `• Preferred Schedule: ${preferredTiming}`,
     ].join("\n");
 
     const url = buildWhatsAppUrl(msg);
-    setTrialLink(url);
+    setDemoSubmittedUrl(url);
     window.open(url, "_blank", "noopener,noreferrer");
   }
 
-  function handleStudioSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleRentalSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const name = String(fd.get("bookerName") ?? "").trim();
+    const name = String(fd.get("renterName") ?? "").trim();
     const phone = String(fd.get("phone") ?? "").trim();
+    const packageChoice = String(fd.get("packageChoice") ?? "").trim();
     const purpose = String(fd.get("purpose") ?? "").trim();
     const date = String(fd.get("preferredDate") ?? "").trim();
-    const slot = String(fd.get("timeSlot") ?? "").trim();
-    const notes = String(fd.get("notes") ?? "").trim();
+    const timeSlot = String(fd.get("timeSlot") ?? "").trim();
 
-    const lines = [
-      "Hello SM DANCE ACADEMY, I would like to check availability & book the Studio:",
+    const msg = [
+      "Hello SM Dance Academy, I would like to book Studio Rental:",
       `• Name / Group: ${name}`,
       `• Phone: ${phone}`,
+      `• Rental Package: ${packageChoice}`,
       `• Purpose: ${purpose}`,
       `• Preferred Date: ${date || "Flexible"}`,
-      `• Time Slot: ${slot}`,
-    ];
-    if (notes) lines.push(`• Notes: ${notes}`);
+      `• Preferred Time Slot: ${timeSlot}`,
+    ].join("\n");
 
-    const url = buildWhatsAppUrl(lines.join("\n"));
-    setStudioLink(url);
+    const url = buildWhatsAppUrl(msg);
+    setRentalSubmittedUrl(url);
     window.open(url, "_blank", "noopener,noreferrer");
   }
 
   return (
-    <div className="sm-app">
+    <div className="sm-site">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
         :root {
-          --bg-ivory: #FAF8F5;
-          --bg-warm: #F2EDE4;
-          --bg-obsidian: #111111;
-          --bg-obsidian-elevated: #1A1918;
-          --ink-dark: #181818;
-          --ink-muted: #5A5650;
-          --ink-light: #F7F4EF;
-          --ink-light-muted: rgba(247, 244, 239, 0.72);
-          --accent-gold: #C6924B;
-          --accent-gold-hover: #B37E37;
-          --border-light: rgba(24, 24, 24, 0.12);
-          --border-dark: rgba(255, 255, 255, 0.14);
-          --font-display: 'Cormorant Garamond', Georgia, serif;
+          --bg-cream: #FAF7F2;
+          --bg-cream-alt: #F3EDE3;
+          --bg-card: #FFFFFF;
+          --navy: #14213D;
+          --navy-deep: #0E172C;
+          --navy-soft: #23355B;
+          --gold: #C59B27;
+          --gold-light: #DFB94C;
+          --gold-soft: rgba(197, 155, 39, 0.14);
+          --ink: #14213D;
+          --ink-muted: #586174;
+          --border: rgba(20, 33, 61, 0.12);
+          --font-serif: 'Playfair Display', Georgia, serif;
           --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
@@ -312,300 +439,1115 @@ function SmDanceAcademyPage() {
 
         html {
           scroll-behavior: smooth;
-          background: var(--bg-ivory);
-          color: var(--ink-dark);
+          background: var(--bg-cream);
+          color: var(--ink);
           font-family: var(--font-sans);
         }
 
         body {
           margin: 0;
-          background: var(--bg-ivory);
-          color: var(--ink-dark);
+          background: var(--bg-cream);
+          color: var(--ink);
           -webkit-font-smoothing: antialiased;
         }
 
-        .sm-shell {
-          width: min(1240px, 100% - 2.5rem);
+        .sm-container {
+          width: min(1200px, 100% - 2.5rem);
           margin-inline: auto;
         }
 
-        /* Sticky Header */
-        .sm-header {
+        /* Stage Curtain Intro Overlay */
+        .sm-curtain-overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 9999;
+          pointer-events: auto;
+          overflow: hidden;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .sm-curtain-overlay.is-open {
+          pointer-events: none;
+        }
+
+        .sm-curtain-panel {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          width: 50.5%;
+          background-color: #152342;
+          background-image: repeating-linear-gradient(
+            90deg,
+            rgba(10, 17, 34, 0.45) 0px,
+            rgba(10, 17, 34, 0.45) 18px,
+            rgba(33, 52, 94, 0.45) 18px,
+            rgba(33, 52, 94, 0.45) 36px
+          );
+          box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.55);
+          transition: transform 1.25s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+
+        .sm-curtain-left {
+          left: 0;
+          transform: translateX(0);
+        }
+
+        .sm-curtain-right {
+          right: 0;
+          transform: translateX(0);
+        }
+
+        .sm-curtain-overlay.is-open .sm-curtain-left {
+          transform: translateX(-102%);
+        }
+
+        .sm-curtain-overlay.is-open .sm-curtain-right {
+          transform: translateX(102%);
+        }
+
+        .sm-curtain-seam {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          left: 50%;
+          width: 3px;
+          transform: translateX(-50%);
+          background: linear-gradient(180deg, #9c7417, #f0c95c, #9c7417);
+          box-shadow: 0 0 18px rgba(240, 201, 92, 0.65);
+          transition: opacity 0.45s ease;
+        }
+
+        .sm-curtain-overlay.is-open .sm-curtain-seam {
+          opacity: 0;
+        }
+
+        .sm-curtain-emblem {
+          position: relative;
+          z-index: 3;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 1rem;
+          transition: opacity 0.45s ease, transform 0.55s ease;
+        }
+
+        .sm-curtain-overlay.is-open .sm-curtain-emblem {
+          opacity: 0;
+          transform: scale(0.92);
+        }
+
+        .sm-curtain-ring {
+          width: 148px;
+          height: 148px;
+          border-radius: 50%;
+          background: #0b1120;
+          border: 2.5px solid var(--gold-light);
+          box-shadow:
+            0 0 0 6px rgba(197, 155, 39, 0.18),
+            0 0 55px rgba(223, 185, 76, 0.55);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 0.85rem;
+          animation: emblemPulse 1.4s ease-in-out infinite alternate;
+        }
+
+        .sm-curtain-ring img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          border-radius: 50%;
+        }
+
+        .sm-curtain-label {
+          margin: 0;
+          font-size: 0.72rem;
+          font-weight: 700;
+          letter-spacing: 0.28em;
+          color: var(--gold-light);
+        }
+
+        .sm-curtain-skip {
+          position: absolute;
+          bottom: 1.75rem;
+          right: 1.75rem;
+          z-index: 4;
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 255, 255, 0.22);
+          color: rgba(255, 255, 255, 0.85);
+          border-radius: 999px;
+          padding: 0.45rem 1rem;
+          font-size: 0.76rem;
+          font-weight: 600;
+          cursor: pointer;
+        }
+
+        @keyframes emblemPulse {
+          from {
+            transform: scale(0.97);
+            box-shadow: 0 0 0 4px rgba(197, 155, 39, 0.16), 0 0 36px rgba(223, 185, 76, 0.4);
+          }
+          to {
+            transform: scale(1.02);
+            box-shadow: 0 0 0 8px rgba(197, 155, 39, 0.24), 0 0 64px rgba(223, 185, 76, 0.72);
+          }
+        }
+
+        /* Top Navigation Bar */
+        .sm-navbar {
           position: sticky;
           top: 0;
           z-index: 40;
-          background: rgba(17, 17, 17, 0.96);
+          background: rgba(250, 247, 242, 0.94);
           backdrop-filter: blur(12px);
-          color: var(--ink-light);
-          border-bottom: 1px solid var(--border-dark);
+          border-bottom: 1px solid var(--border);
         }
 
-        .sm-header-top {
+        .sm-navbar-inner {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 1rem;
-          padding: 0.9rem 0;
-          border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+          padding: 0.85rem 0;
         }
 
-        .sm-wordmark {
-          text-decoration: none;
-          color: var(--ink-light);
+        .sm-brand {
           display: flex;
-          flex-direction: column;
-        }
-
-        .sm-wordmark-title {
-          font-family: var(--font-display);
-          font-size: clamp(1.35rem, 2.4vw, 1.8rem);
-          font-weight: 700;
-          letter-spacing: 0.06em;
-          line-height: 1;
-        }
-
-        .sm-wordmark-sub {
-          font-size: 0.65rem;
-          letter-spacing: 0.24em;
-          text-transform: uppercase;
-          color: var(--accent-gold);
-          margin-top: 0.28rem;
-        }
-
-        .sm-universal-links {
-          display: flex;
-          flex-wrap: wrap;
           align-items: center;
-          gap: 0.55rem;
+          gap: 0.75rem;
+          background: none;
+          border: none;
+          padding: 0;
+          cursor: pointer;
+          text-align: left;
+          color: var(--navy);
         }
 
-        .sm-universal-links a {
-          color: var(--ink-light);
-          text-decoration: none;
-          font-size: 0.78rem;
+        .sm-brand-logo {
+          width: 44px;
+          height: 44px;
+          border-radius: 50%;
+          object-fit: cover;
+          background: #0e172c;
+          border: 1.5px solid var(--gold);
+          flex-shrink: 0;
+        }
+
+        .sm-brand-text strong {
+          display: block;
+          font-family: var(--font-serif);
+          font-size: 1.15rem;
+          font-weight: 700;
+          line-height: 1.05;
+          color: var(--navy);
+        }
+
+        .sm-brand-text span {
+          display: block;
+          font-size: 0.72rem;
           font-weight: 500;
-          letter-spacing: 0.03em;
-          padding: 0.42rem 0.78rem;
-          border: 1px solid rgba(255, 255, 255, 0.18);
-          border-radius: 999px;
-          transition: all 0.2s ease;
-          white-space: nowrap;
+          color: var(--ink-muted);
+          margin-top: 0.12rem;
         }
 
-        .sm-universal-links a:hover {
-          border-color: var(--accent-gold);
-          background: rgba(198, 146, 75, 0.14);
-          color: #fff;
-        }
-
-        .sm-nav {
+        .sm-nav-links {
+          display: flex;
+          align-items: center;
+          gap: 1.35rem;
           overflow-x: auto;
           scrollbar-width: none;
         }
 
-        .sm-nav::-webkit-scrollbar {
+        .sm-nav-links::-webkit-scrollbar {
           display: none;
         }
 
-        .sm-nav-inner {
-          display: flex;
-          align-items: center;
-          gap: 1.75rem;
-          padding: 0.7rem 0;
-        }
-
-        .sm-nav-inner a {
-          color: var(--ink-light-muted);
-          text-decoration: none;
-          font-size: 0.82rem;
-          font-weight: 500;
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
-          white-space: nowrap;
-          transition: color 0.2s ease;
-        }
-
-        .sm-nav-inner a:hover {
-          color: var(--accent-gold);
-        }
-
-        /* Buttons */
-        .sm-btn {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 0.5rem;
-          padding: 0.88rem 1.55rem;
+        .sm-nav-btn {
+          background: none;
+          border: none;
+          padding: 0.35rem 0;
           font-family: var(--font-sans);
           font-size: 0.85rem;
           font-weight: 600;
-          letter-spacing: 0.04em;
-          text-decoration: none;
-          border-radius: 4px;
-          border: 1px solid transparent;
+          color: var(--navy);
           cursor: pointer;
-          transition: all 0.22s ease;
+          white-space: nowrap;
+          position: relative;
+          transition: color 0.2s ease;
         }
 
-        .sm-btn-gold {
-          background: var(--accent-gold);
-          color: #111;
+        .sm-nav-btn:hover,
+        .sm-nav-btn.is-active {
+          color: var(--gold);
         }
 
-        .sm-btn-gold:hover {
-          background: var(--accent-gold-hover);
+        .sm-nav-btn.is-active::after {
+          content: "";
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: -2px;
+          height: 2px;
+          background: var(--gold);
+          border-radius: 2px;
+        }
+
+        .sm-nav-cta {
+          background: var(--navy);
           color: #fff;
+          border: 1px solid var(--navy);
+          border-radius: 999px;
+          padding: 0.65rem 1.35rem;
+          font-family: var(--font-sans);
+          font-size: 0.84rem;
+          font-weight: 600;
+          cursor: pointer;
+          white-space: nowrap;
+          transition: all 0.2s ease;
         }
 
-        .sm-btn-dark {
-          background: var(--bg-obsidian);
-          color: #fff;
+        .sm-nav-cta:hover {
+          background: var(--navy-soft);
+          transform: translateY(-1px);
         }
 
-        .sm-btn-dark:hover {
-          background: #2b2927;
-        }
-
-        /* Full-Bleed Landscape Hero Focused on the Dancers */
+        /* Editorial Hero Section */
         .sm-hero {
           position: relative;
-          min-height: 92vh;
-          display: flex;
-          align-items: flex-end;
-          background: #0c0c0c;
-          color: #fff;
           overflow: hidden;
+          padding: 4.5rem 0 5rem;
+          background: radial-gradient(circle at 80% 30%, #f5efe4 0%, var(--bg-cream) 65%);
         }
 
-        .sm-hero-stage-wrap {
+        .sm-hero-watermark {
           position: absolute;
-          inset: 0;
-          display: flex;
-          justify-content: center;
-          background: #0c0c0c;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -52%);
+          font-family: var(--font-serif);
+          font-size: clamp(7rem, 22vw, 19rem);
+          font-weight: 800;
+          color: rgba(20, 33, 61, 0.032);
+          white-space: nowrap;
+          pointer-events: none;
+          user-select: none;
+          line-height: 1;
         }
 
-        .sm-hero-video {
-          width: min(1060px, 100%);
-          height: 100%;
-          object-fit: cover;
-          object-position: center 55%;
-          filter: contrast(1.04) saturate(1.06);
-          mask-image: linear-gradient(
-            90deg,
-            transparent 0%,
-            black 10%,
-            black 90%,
-            transparent 100%
-          );
-          -webkit-mask-image: linear-gradient(
-            90deg,
-            transparent 0%,
-            black 10%,
-            black 90%,
-            transparent 100%
-          );
-        }
-
-        .sm-hero-overlay {
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(
-            90deg,
-            rgba(12, 12, 12, 0.86) 0%,
-            rgba(12, 12, 12, 0.44) 38%,
-            rgba(12, 12, 12, 0.08) 72%,
-            rgba(12, 12, 12, 0.65) 100%
-          ),
-          linear-gradient(
-            180deg,
-            rgba(12, 12, 12, 0.25) 0%,
-            rgba(12, 12, 12, 0.06) 65%,
-            rgba(12, 12, 12, 0.55) 100%
-          );
-        }
-
-        .sm-hero-content {
+        .sm-hero-grid {
           position: relative;
           z-index: 2;
-          padding: 4.5rem 0 4rem;
+          display: grid;
+          grid-template-columns: 1.05fr 0.95fr;
+          gap: 3rem;
+          align-items: center;
         }
 
-        .sm-eyebrow {
-          font-size: 0.75rem;
+        .sm-kicker {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.6rem;
+          font-size: 0.8rem;
           font-weight: 600;
-          letter-spacing: 0.22em;
-          text-transform: uppercase;
-          color: var(--accent-gold);
-          margin: 0 0 0.75rem;
+          color: var(--gold);
+          margin: 0 0 1rem;
+        }
+
+        .sm-kicker-line {
+          width: 24px;
+          height: 1.5px;
+          background: var(--gold);
         }
 
         .sm-hero h1 {
-          font-family: var(--font-display);
-          font-size: clamp(2.8rem, 6.2vw, 5.2rem);
+          font-family: var(--font-serif);
+          font-size: clamp(2.65rem, 5.2vw, 4.35rem);
           font-weight: 700;
-          line-height: 0.98;
-          letter-spacing: 0.03em;
-          margin: 0 0 0.85rem;
-          max-width: 13ch;
-          text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+          line-height: 1.06;
+          color: var(--navy);
+          margin: 0 0 1.25rem;
+          letter-spacing: -0.01em;
         }
 
-        .sm-hero-sub {
-          font-size: clamp(0.95rem, 1.4vw, 1.12rem);
-          line-height: 1.55;
-          color: rgba(255, 255, 255, 0.92);
-          max-width: 38ch;
-          margin: 0 0 1.45rem;
-          text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+        .sm-hero-desc {
+          font-size: 1.05rem;
+          line-height: 1.65;
+          color: var(--ink-muted);
+          max-width: 46ch;
+          margin: 0 0 2rem;
         }
 
-        .sm-hero-actions {
+        .sm-hero-desc strong {
+          color: var(--navy);
+        }
+
+        .sm-hero-buttons {
           display: flex;
           flex-wrap: wrap;
+          gap: 0.9rem;
+        }
+
+        .sm-btn-primary {
+          background: var(--navy);
+          color: #fff;
+          border: 1.5px solid var(--navy);
+          border-radius: 999px;
+          padding: 0.88rem 1.75rem;
+          font-family: var(--font-sans);
+          font-size: 0.9rem;
+          font-weight: 600;
+          cursor: pointer;
+          text-decoration: none;
+          display: inline-flex;
           align-items: center;
-          gap: 0.85rem;
+          gap: 0.5rem;
+          transition: all 0.2s ease;
+        }
+
+        .sm-btn-primary:hover {
+          background: var(--navy-soft);
+          transform: translateY(-1px);
+        }
+
+        .sm-btn-outline {
+          background: transparent;
+          color: var(--navy);
+          border: 1.5px solid rgba(20, 33, 61, 0.28);
+          border-radius: 999px;
+          padding: 0.88rem 1.75rem;
+          font-family: var(--font-sans);
+          font-size: 0.9rem;
+          font-weight: 600;
+          cursor: pointer;
+          text-decoration: none;
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+          transition: all 0.2s ease;
+        }
+
+        .sm-btn-outline:hover {
+          border-color: var(--navy);
+          background: rgba(20, 33, 61, 0.04);
+        }
+
+        .sm-hero-visual {
+          position: relative;
+          padding: 1rem 0;
+        }
+
+        .sm-hero-frame {
+          position: relative;
+          border-radius: 22px;
+          overflow: hidden;
+          border: 4px solid #fff;
+          box-shadow: 0 24px 54px rgba(20, 33, 61, 0.14);
+          background: var(--navy);
+          aspect-ratio: 4 / 3;
+        }
+
+        .sm-hero-frame img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+        }
+
+        .sm-float-badge-top {
+          position: absolute;
+          top: -0.35rem;
+          right: -0.5rem;
+          background: #fff;
+          border: 1px solid var(--border);
+          border-radius: 14px;
+          padding: 0.65rem 1rem;
+          box-shadow: 0 12px 28px rgba(20, 33, 61, 0.1);
+        }
+
+        .sm-float-badge-top small {
+          display: block;
+          font-size: 0.68rem;
+          color: var(--ink-muted);
+        }
+
+        .sm-float-badge-top strong {
+          font-size: 0.86rem;
+          color: var(--navy);
+        }
+
+        .sm-float-badge-bottom {
+          position: absolute;
+          bottom: -0.35rem;
+          left: -0.5rem;
+          background: var(--navy);
+          color: #fff;
+          border-radius: 14px;
+          padding: 0.75rem 1.15rem;
+          display: flex;
+          align-items: center;
+          gap: 0.65rem;
+          box-shadow: 0 14px 32px rgba(20, 33, 61, 0.24);
+        }
+
+        .sm-float-trophy {
+          width: 30px;
+          height: 30px;
+          border-radius: 8px;
+          background: rgba(197, 155, 39, 0.2);
+          color: var(--gold-light);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 0.95rem;
+          font-weight: 700;
+        }
+
+        .sm-float-badge-bottom small {
+          display: block;
+          font-size: 0.68rem;
+          color: rgba(255, 255, 255, 0.72);
+        }
+
+        .sm-float-badge-bottom strong {
+          font-size: 0.88rem;
+          color: #fff;
         }
 
         /* Section Common */
         .sm-section {
-          padding: 5.5rem 0;
+          padding: 4.75rem 0;
         }
 
-        .sm-section-header {
-          max-width: 62ch;
-          margin-bottom: 3rem;
+        .sm-section-alt {
+          background: var(--bg-cream-alt);
         }
 
-        .sm-section-header h2 {
-          font-family: var(--font-display);
-          font-size: clamp(2.1rem, 4vw, 3.2rem);
+        .sm-section-top {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 1.5rem;
+          margin-bottom: 2.35rem;
+        }
+
+        .sm-section-title {
+          font-family: var(--font-serif);
+          font-size: clamp(2rem, 3.8vw, 3rem);
           font-weight: 700;
-          line-height: 1.08;
-          margin: 0 0 0.85rem;
-        }
-
-        .sm-section-header p {
+          color: var(--navy);
           margin: 0;
+          line-height: 1.12;
+        }
+
+        .sm-section-sub {
+          margin: 0.5rem 0 0;
           color: var(--ink-muted);
-          line-height: 1.65;
-          font-size: 1rem;
+          font-size: 0.98rem;
         }
 
-        /* Book Trial Class */
-        .sm-trial-grid {
+        /* What Would You Like To Do Grid */
+        .sm-action-grid {
           display: grid;
-          grid-template-columns: 1fr 1.2fr;
-          gap: 3rem;
-          align-items: start;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 1.25rem;
         }
 
-        .sm-trial-card {
+        .sm-action-card {
+          background: var(--bg-card);
+          border: 1px solid var(--border);
+          border-radius: 18px;
+          padding: 1.65rem;
+          text-align: left;
+          cursor: pointer;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 1.15rem;
+          text-decoration: none;
+          color: inherit;
+          transition: all 0.22s ease;
+        }
+
+        .sm-action-card:hover {
+          border-color: var(--gold);
+          transform: translateY(-3px);
+          box-shadow: 0 16px 34px rgba(20, 33, 61, 0.08);
+        }
+
+        .sm-action-card.is-highlighted {
+          border-color: rgba(197, 155, 39, 0.55);
+          background: linear-gradient(180deg, #fffdf9 0%, #ffffff 100%);
+        }
+
+        .sm-action-icon {
+          width: 46px;
+          height: 46px;
+          border-radius: 12px;
+          background: var(--navy);
+          color: var(--gold-light);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.15rem;
+        }
+
+        .sm-action-card strong {
+          display: block;
+          font-size: 1.05rem;
+          color: var(--navy);
+          margin-bottom: 0.25rem;
+        }
+
+        .sm-action-card span {
+          display: block;
+          font-size: 0.85rem;
+          color: var(--ink-muted);
+        }
+
+        /* Ticker Ribbon */
+        .sm-ticker {
+          background: var(--navy);
+          color: #fff;
+          padding: 0.9rem 0;
+          overflow: hidden;
+          border-block: 1px solid rgba(197, 155, 39, 0.28);
+        }
+
+        .sm-ticker-inner {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: center;
+          gap: 1.5rem;
+          font-family: var(--font-serif);
+          font-style: italic;
+          font-size: 1.1rem;
+        }
+
+        .sm-ticker-dot {
+          color: var(--gold-light);
+          font-style: normal;
+        }
+
+        /* Stats Strip */
+        .sm-stats-strip {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
           background: #fff;
-          border: 1px solid var(--border-light);
+          border: 1px solid var(--border);
+          border-radius: 18px;
+          overflow: hidden;
+          margin-bottom: 4.5rem;
+        }
+
+        .sm-stat-box {
+          padding: 1.65rem 1.5rem;
+          border-right: 1px solid var(--border);
+        }
+
+        .sm-stat-box:last-child {
+          border-right: none;
+        }
+
+        .sm-stat-box strong {
+          display: block;
+          font-family: var(--font-serif);
+          font-size: 1.85rem;
+          color: var(--navy);
+          margin-bottom: 0.25rem;
+        }
+
+        .sm-stat-box span {
+          font-size: 0.84rem;
+          color: var(--ink-muted);
+        }
+
+        /* 3-Category Strip ("More than dance") */
+        .sm-cat-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 1.25rem;
+        }
+
+        .sm-cat-card {
+          background: #fff;
+          border: 1px solid var(--border);
+          border-radius: 18px;
+          padding: 1.25rem 1.35rem;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+          cursor: pointer;
+          text-align: left;
+          transition: all 0.22s ease;
+        }
+
+        .sm-cat-card:hover {
+          border-color: var(--navy);
+          transform: translateY(-2px);
+          box-shadow: 0 12px 28px rgba(20, 33, 61, 0.07);
+        }
+
+        .sm-cat-left {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+        }
+
+        .sm-cat-thumb {
+          width: 68px;
+          height: 68px;
+          border-radius: 14px;
+          overflow: hidden;
+          background: var(--navy);
+          color: var(--gold-light);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          font-size: 1.35rem;
+        }
+
+        .sm-cat-thumb img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+
+        .sm-cat-left strong {
+          display: block;
+          font-family: var(--font-serif);
+          font-size: 1.15rem;
+          color: var(--navy);
+          margin-bottom: 0.2rem;
+        }
+
+        .sm-cat-left span {
+          display: block;
+          font-size: 0.82rem;
+          color: var(--ink-muted);
+          line-height: 1.4;
+        }
+
+        .sm-cat-arrow {
+          color: var(--navy);
+          font-size: 1.1rem;
+          font-weight: 700;
+        }
+
+        /* Awards & Big Stages Cards */
+        .sm-awards-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 1.5rem;
+        }
+
+        .sm-award-card {
+          background: #fff;
+          border: 1px solid var(--border);
+          border-radius: 18px;
+          overflow: hidden;
+          cursor: pointer;
+          text-align: left;
+          padding: 0;
+          transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .sm-award-card:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 16px 34px rgba(20, 33, 61, 0.08);
+        }
+
+        .sm-award-img {
+          aspect-ratio: 16 / 10;
+          width: 100%;
+          overflow: hidden;
+          background: var(--navy);
+        }
+
+        .sm-award-img img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+        }
+
+        .sm-award-body {
+          padding: 1.35rem;
+        }
+
+        .sm-award-body small {
+          display: block;
+          font-size: 0.74rem;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          color: var(--gold);
+          margin-bottom: 0.35rem;
+        }
+
+        .sm-award-body h3 {
+          font-family: var(--font-serif);
+          font-size: 1.25rem;
+          color: var(--navy);
+          margin: 0 0 0.45rem;
+        }
+
+        .sm-award-body p {
+          margin: 0;
+          font-size: 0.86rem;
+          line-height: 1.55;
+          color: var(--ink-muted);
+        }
+
+        /* Vertical Videos Strip ("See them perform") */
+        .sm-videos-grid {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 1.25rem;
+        }
+
+        .sm-video-card {
+          display: flex;
+          flex-direction: column;
+          gap: 0.65rem;
+        }
+
+        .sm-video-frame {
+          position: relative;
+          aspect-ratio: 9 / 15;
+          border-radius: 18px;
+          overflow: hidden;
+          background: #0e172c;
+          border: 1px solid var(--border);
+          box-shadow: 0 12px 28px rgba(20, 33, 61, 0.08);
+        }
+
+        .sm-video-frame video {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+        }
+
+        .sm-video-expand {
+          position: absolute;
+          top: 0.75rem;
+          right: 0.75rem;
+          background: rgba(20, 33, 61, 0.85);
+          color: #fff;
+          border: 1px solid rgba(255, 255, 255, 0.25);
+          border-radius: 999px;
+          padding: 0.32rem 0.7rem;
+          font-size: 0.72rem;
+          font-weight: 600;
+          cursor: pointer;
+        }
+
+        .sm-video-title {
+          font-size: 0.88rem;
+          font-weight: 600;
+          color: var(--navy);
+        }
+
+        /* About Maddy Kasare */
+        .sm-master-grid {
+          display: grid;
+          grid-template-columns: 0.85fr 1.15fr;
+          gap: 3.5rem;
+          align-items: center;
+        }
+
+        .sm-master-photo-wrap {
+          background: #fff;
+          padding: 0.85rem;
+          border-radius: 22px;
+          border: 1px solid var(--border);
+          box-shadow: 0 20px 44px rgba(20, 33, 61, 0.1);
+        }
+
+        .sm-master-photo {
+          aspect-ratio: 4 / 5;
+          border-radius: 16px;
+          overflow: hidden;
+          background: #0e172c;
+        }
+
+        .sm-master-photo img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: top center;
+          display: block;
+        }
+
+        .sm-master-bullets {
+          list-style: none;
+          padding: 0;
+          margin: 1.5rem 0 2rem;
+          display: grid;
+          gap: 0.65rem;
+        }
+
+        .sm-master-bullets li {
+          display: flex;
+          align-items: center;
+          gap: 0.65rem;
+          font-size: 0.92rem;
+          font-weight: 600;
+          color: var(--navy);
+        }
+
+        .sm-master-bullets li::before {
+          content: "★";
+          color: var(--gold);
+          font-size: 0.9rem;
+        }
+
+        /* Reviews Section */
+        .sm-reviews-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 1.35rem;
+        }
+
+        .sm-review-card {
+          background: #fff;
+          border: 1px solid var(--border);
+          border-radius: 18px;
+          padding: 1.75rem;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 1.25rem;
+        }
+
+        .sm-stars {
+          color: var(--gold);
+          letter-spacing: 0.14em;
+          font-size: 0.92rem;
+          margin-bottom: 0.85rem;
+        }
+
+        .sm-review-quote {
+          font-family: var(--font-serif);
+          font-size: 1.15rem;
+          line-height: 1.48;
+          color: var(--navy);
+          margin: 0;
+        }
+
+        .sm-review-tag {
+          font-size: 0.8rem;
+          font-weight: 700;
+          color: var(--gold);
+        }
+
+        /* Single Branch Card */
+        .sm-branch-single {
+          background: #fff;
+          border: 1px solid var(--border);
+          border-radius: 20px;
+          padding: 1.85rem 2rem;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1.5rem;
+          max-width: 820px;
+          box-shadow: 0 14px 32px rgba(20, 33, 61, 0.05);
+        }
+
+        .sm-branch-left {
+          display: flex;
+          align-items: flex-start;
+          gap: 1.15rem;
+          max-width: 560px;
+        }
+
+        /* Instagram Banner */
+        .sm-ig-banner {
+          background: var(--navy);
+          color: #fff;
+          border-radius: 24px;
+          padding: 2.75rem 3rem;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1.75rem;
+          position: relative;
+          overflow: hidden;
+        }
+
+        .sm-ig-banner::after {
+          content: "";
+          position: absolute;
+          right: -40px;
+          top: -40px;
+          width: 220px;
+          height: 220px;
+          border-radius: 50%;
+          border: 1px solid rgba(197, 155, 39, 0.25);
+          pointer-events: none;
+        }
+
+        .sm-ig-handle {
+          font-size: 0.85rem;
+          color: rgba(255, 255, 255, 0.78);
+          margin-bottom: 0.45rem;
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+        }
+
+        .sm-ig-banner h2 {
+          font-family: var(--font-serif);
+          font-size: clamp(1.85rem, 3.5vw, 2.75rem);
+          margin: 0 0 0.45rem;
+          line-height: 1.1;
+        }
+
+        .sm-ig-banner h2 span {
+          color: var(--gold-light);
+        }
+
+        .sm-ig-banner p {
+          margin: 0;
+          color: rgba(255, 255, 255, 0.76);
+          font-size: 0.95rem;
+        }
+
+        .sm-btn-gold {
+          background: var(--gold);
+          color: var(--navy-deep);
+          border: none;
+          border-radius: 999px;
+          padding: 0.95rem 1.85rem;
+          font-family: var(--font-sans);
+          font-size: 0.9rem;
+          font-weight: 700;
+          text-decoration: none;
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+
+        .sm-btn-gold:hover {
+          background: var(--gold-light);
+          transform: translateY(-1px);
+        }
+
+        /* Dedicated Sub-Page Styles */
+        .sm-subpage {
+          padding: 3rem 0 5.5rem;
+        }
+
+        .sm-back-bar {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+          margin-bottom: 2.25rem;
+          padding-bottom: 1.25rem;
+          border-bottom: 1px solid var(--border);
+        }
+
+        .sm-fee-category {
+          background: #fff;
+          border: 1px solid var(--border);
+          border-radius: 22px;
+          padding: 2rem;
+          margin-bottom: 2rem;
+          box-shadow: 0 12px 30px rgba(20, 33, 61, 0.04);
+        }
+
+        .sm-fee-header {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 1rem;
+          margin-bottom: 1.5rem;
+          padding-bottom: 1rem;
+          border-bottom: 1px solid var(--border);
+        }
+
+        .sm-fee-header h3 {
+          font-family: var(--font-serif);
+          font-size: 1.65rem;
+          color: var(--navy);
+          margin: 0;
+        }
+
+        .sm-fee-badge {
+          background: var(--gold-soft);
+          color: var(--navy);
+          font-size: 0.78rem;
+          font-weight: 700;
+          padding: 0.38rem 0.85rem;
+          border-radius: 999px;
+        }
+
+        .sm-fee-cards {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+          gap: 1.1rem;
+        }
+
+        .sm-fee-item {
+          background: var(--bg-cream);
+          border: 1px solid var(--border);
+          border-radius: 16px;
+          padding: 1.35rem;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 0.85rem;
+        }
+
+        .sm-fee-item strong {
+          font-size: 1.05rem;
+          color: var(--navy);
+          display: block;
+        }
+
+        .sm-fee-price {
+          font-family: var(--font-serif);
+          font-size: 1.65rem;
+          font-weight: 700;
+          color: var(--navy);
+          margin: 0.35rem 0;
+        }
+
+        .sm-fee-meta-box {
+          margin-top: 1.35rem;
+          background: var(--navy);
+          color: #fff;
+          border-radius: 14px;
+          padding: 1.15rem 1.4rem;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+          font-size: 0.88rem;
+        }
+
+        .sm-fee-meta-box span strong {
+          color: var(--gold-light);
+        }
+
+        /* Forms inside Subpages */
+        .sm-form-card {
+          background: #fff;
+          border: 1px solid var(--border);
+          border-radius: 22px;
           padding: 2.25rem;
-          border-radius: 6px;
-          box-shadow: 0 18px 40px rgba(17, 17, 17, 0.04);
+          box-shadow: 0 16px 38px rgba(20, 33, 61, 0.05);
         }
 
         .sm-form-grid {
@@ -617,7 +1559,7 @@ function SmDanceAcademyPage() {
         .sm-field {
           display: flex;
           flex-direction: column;
-          gap: 0.42rem;
+          gap: 0.4rem;
         }
 
         .sm-field-full {
@@ -626,479 +1568,37 @@ function SmDanceAcademyPage() {
 
         .sm-field span {
           font-size: 0.78rem;
-          font-weight: 600;
+          font-weight: 700;
           letter-spacing: 0.04em;
           text-transform: uppercase;
-          color: var(--ink-dark);
+          color: var(--navy);
         }
 
         .sm-field input,
-        .sm-field select,
-        .sm-field textarea {
+        .sm-field select {
           width: 100%;
-          padding: 0.8rem 0.9rem;
+          padding: 0.82rem 0.95rem;
+          border-radius: 12px;
+          border: 1px solid rgba(20, 33, 61, 0.22);
+          background: var(--bg-cream);
           font-family: var(--font-sans);
-          font-size: 0.95rem;
-          color: var(--ink-dark);
-          background: var(--bg-ivory);
-          border: 1px solid rgba(24, 24, 24, 0.18);
-          border-radius: 4px;
+          font-size: 0.94rem;
+          color: var(--navy);
           outline: none;
-          transition: border-color 0.2s ease;
         }
 
         .sm-field input:focus,
-        .sm-field select:focus,
-        .sm-field textarea:focus {
-          border-color: var(--accent-gold);
+        .sm-field select:focus {
+          border-color: var(--gold);
           background: #fff;
-        }
-
-        .sm-form-note {
-          margin: 0.85rem 0 0;
-          font-size: 0.82rem;
-          color: var(--ink-muted);
-          line-height: 1.5;
-        }
-
-        .sm-form-confirm {
-          margin: 0.75rem 0 0;
-          padding: 0.75rem 0.9rem;
-          background: var(--bg-warm);
-          border-left: 3px solid var(--accent-gold);
-          font-size: 0.85rem;
-        }
-
-        .sm-form-confirm a {
-          color: var(--ink-dark);
-          font-weight: 600;
-        }
-
-        .sm-trial-highlights {
-          display: grid;
-          gap: 1.25rem;
-          margin-top: 2rem;
-          padding-top: 1.75rem;
-          border-top: 1px solid var(--border-light);
-        }
-
-        .sm-highlight-item strong {
-          display: block;
-          font-size: 0.95rem;
-          margin-bottom: 0.2rem;
-        }
-
-        .sm-highlight-item span {
-          font-size: 0.88rem;
-          color: var(--ink-muted);
-        }
-
-        /* Book Studio Split Section */
-        .sm-studio-section {
-          background: var(--bg-obsidian);
-          color: var(--ink-light);
-          padding: 5.5rem 0;
-        }
-
-        .sm-studio-split {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 2.5rem;
-          align-items: stretch;
-        }
-
-        .sm-studio-media {
-          position: relative;
-          border-radius: 6px;
-          overflow: hidden;
-          min-height: 520px;
-          background: #000;
-          border: 1px solid var(--border-dark);
-        }
-
-        .sm-studio-media video {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          display: block;
-        }
-
-        .sm-studio-media-badge {
-          position: absolute;
-          left: 1.25rem;
-          bottom: 1.25rem;
-          right: 1.25rem;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 1rem;
-          padding: 0.85rem 1rem;
-          background: rgba(17, 17, 17, 0.78);
-          backdrop-filter: blur(8px);
-          border: 1px solid var(--border-dark);
-          border-radius: 4px;
-        }
-
-        .sm-mute-btn {
-          background: var(--accent-gold);
-          color: #111;
-          border: none;
-          border-radius: 999px;
-          padding: 0.4rem 0.9rem;
-          font-size: 0.76rem;
-          font-weight: 700;
-          cursor: pointer;
-          white-space: nowrap;
-        }
-
-        .sm-studio-form-card {
-          background: var(--bg-obsidian-elevated);
-          border: 1px solid var(--border-dark);
-          border-radius: 6px;
-          padding: 2.25rem;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-        }
-
-        .sm-studio-form-card h2 {
-          font-family: var(--font-display);
-          font-size: clamp(2rem, 3.4vw, 2.8rem);
-          margin: 0 0 0.65rem;
-          line-height: 1.08;
-        }
-
-        .sm-studio-form-card > p {
-          color: var(--ink-light-muted);
-          margin: 0 0 1.75rem;
-          line-height: 1.6;
-          font-size: 0.95rem;
-        }
-
-        .sm-studio-form-card .sm-field span {
-          color: var(--ink-light);
-        }
-
-        .sm-studio-form-card .sm-field input,
-        .sm-studio-form-card .sm-field select,
-        .sm-studio-form-card .sm-field textarea {
-          background: rgba(255, 255, 255, 0.06);
-          border-color: rgba(255, 255, 255, 0.18);
-          color: #fff;
-        }
-
-        .sm-studio-form-card .sm-field select option {
-          background: #1A1918;
-          color: #fff;
-        }
-
-        .sm-studio-form-card .sm-field input:focus,
-        .sm-studio-form-card .sm-field select:focus,
-        .sm-studio-form-card .sm-field textarea:focus {
-          border-color: var(--accent-gold);
-          background: rgba(255, 255, 255, 0.1);
-        }
-
-        .sm-studio-form-card .sm-form-note {
-          color: var(--ink-light-muted);
-        }
-
-        .sm-studio-form-card .sm-form-confirm {
-          background: rgba(198, 146, 75, 0.14);
-          color: #fff;
-        }
-
-        .sm-studio-form-card .sm-form-confirm a {
-          color: var(--accent-gold);
-        }
-
-        /* Ambience Carousel — 11 Unique Photos, Zero Repetition */
-        .sm-ambience-section {
-          background: var(--bg-warm);
-          padding: 5.5rem 0;
-          overflow: hidden;
-        }
-
-        .sm-ambience-top {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: flex-end;
-          justify-content: space-between;
-          gap: 1.5rem;
-          margin-bottom: 2.5rem;
-        }
-
-        .sm-ambience-controls {
-          display: flex;
-          gap: 0.6rem;
-        }
-
-        .sm-icon-btn {
-          width: 44px;
-          height: 44px;
-          border-radius: 50%;
-          border: 1px solid rgba(24, 24, 24, 0.25);
-          background: #fff;
-          color: var(--ink-dark);
-          font-size: 1.1rem;
-          cursor: pointer;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          transition: all 0.2s ease;
-        }
-
-        .sm-icon-btn:hover {
-          background: var(--bg-obsidian);
-          color: #fff;
-          border-color: var(--bg-obsidian);
-        }
-
-        .sm-ambience-track {
-          display: flex;
-          gap: 1.5rem;
-          overflow-x: auto;
-          scroll-snap-type: x mandatory;
-          scrollbar-width: none;
-          padding-left: max(1.25rem, calc((100vw - 1240px) / 2));
-          padding-right: 1.25rem;
-        }
-
-        .sm-ambience-track::-webkit-scrollbar {
-          display: none;
-        }
-
-        .sm-ambience-card {
-          flex: 0 0 clamp(290px, 32vw, 400px);
-          scroll-snap-align: start;
-          background: #fff;
-          border: 1px solid var(--border-light);
-          border-radius: 6px;
-          overflow: hidden;
-        }
-
-        .sm-ambience-card-img {
-          aspect-ratio: 4 / 5;
-          width: 100%;
-          overflow: hidden;
-          background: #1a1918;
-          cursor: pointer;
-        }
-
-        .sm-ambience-card-img img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          display: block;
-          transition: transform 0.5s ease;
-        }
-
-        .sm-ambience-card:hover .sm-ambience-card-img img {
-          transform: scale(1.03);
-        }
-
-        .sm-ambience-card-body {
-          padding: 1.25rem 1.35rem;
-        }
-
-        .sm-ambience-card-body small {
-          display: block;
-          font-size: 0.72rem;
-          font-weight: 700;
-          letter-spacing: 0.16em;
-          color: var(--accent-gold);
-          margin-bottom: 0.35rem;
-        }
-
-        .sm-ambience-card-body h3 {
-          font-family: var(--font-display);
-          font-size: 1.45rem;
-          margin: 0 0 0.45rem;
-        }
-
-        .sm-ambience-card-body p {
-          margin: 0;
-          font-size: 0.88rem;
-          line-height: 1.55;
-          color: var(--ink-muted);
-        }
-
-        /* Achievements Section — 8 Unique Photos */
-        .sm-ach-header-split {
-          display: grid;
-          grid-template-columns: 1fr 1.1fr;
-          gap: 2.5rem;
-          align-items: end;
-          margin-bottom: 3rem;
-        }
-
-        .sm-ach-pillars {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 1rem;
-        }
-
-        .sm-ach-pillar {
-          padding: 1rem 1.15rem;
-          background: #fff;
-          border: 1px solid var(--border-light);
-          border-left: 3px solid var(--accent-gold);
-          border-radius: 4px;
-        }
-
-        .sm-ach-pillar strong {
-          display: block;
-          font-family: var(--font-display);
-          font-size: 1.2rem;
-          margin-bottom: 0.25rem;
-        }
-
-        .sm-ach-pillar span {
-          font-size: 0.82rem;
-          color: var(--ink-muted);
-          line-height: 1.45;
-          display: block;
-        }
-
-        .sm-ach-grid {
-          display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 1.25rem;
-        }
-
-        .sm-ach-card {
-          background: #fff;
-          border: 1px solid var(--border-light);
-          border-radius: 6px;
-          overflow: hidden;
-          padding: 0;
-          text-align: left;
-          cursor: pointer;
-          transition: transform 0.25s ease, box-shadow 0.25s ease;
-        }
-
-        .sm-ach-card:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 14px 30px rgba(17, 17, 17, 0.08);
-        }
-
-        .sm-ach-card-img {
-          aspect-ratio: 4 / 5;
-          width: 100%;
-          overflow: hidden;
-          background: #1a1918;
-        }
-
-        .sm-ach-card-img img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          display: block;
-          transition: transform 0.45s ease;
-        }
-
-        .sm-ach-card:hover .sm-ach-card-img img {
-          transform: scale(1.04);
-        }
-
-        .sm-ach-card-body {
-          padding: 0.9rem 1rem;
-        }
-
-        .sm-ach-card-body strong {
-          display: block;
-          font-size: 0.92rem;
-          color: var(--ink-dark);
-          margin-bottom: 0.18rem;
-        }
-
-        .sm-ach-card-body span {
-          font-size: 0.76rem;
-          color: var(--ink-muted);
-        }
-
-        /* Gallery Section — All 6 Choreography Videos */
-        .sm-gallery-section {
-          background: var(--bg-obsidian);
-          color: var(--ink-light);
-          padding: 5.5rem 0;
-        }
-
-        .sm-gallery-section .sm-section-header p {
-          color: var(--ink-light-muted);
-        }
-
-        .sm-gallery-grid {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 1.5rem;
-        }
-
-        .sm-gallery-card {
-          background: var(--bg-obsidian-elevated);
-          border: 1px solid var(--border-dark);
-          border-radius: 6px;
-          overflow: hidden;
-          display: flex;
-          flex-direction: column;
-        }
-
-        .sm-gallery-media {
-          position: relative;
-          aspect-ratio: 4 / 5;
-          width: 100%;
-          background: #000;
-          overflow: hidden;
-        }
-
-        .sm-gallery-media video {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          display: block;
-        }
-
-        .sm-gallery-caption {
-          padding: 1rem 1.15rem;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 0.75rem;
-        }
-
-        .sm-gallery-caption strong {
-          display: block;
-          font-size: 0.95rem;
-          color: #fff;
-        }
-
-        .sm-gallery-caption span {
-          font-size: 0.78rem;
-          color: var(--ink-light-muted);
-        }
-
-        .sm-zoom-btn {
-          background: rgba(255, 255, 255, 0.08);
-          border: 1px solid var(--border-dark);
-          color: #fff;
-          border-radius: 4px;
-          padding: 0.4rem 0.7rem;
-          font-size: 0.75rem;
-          cursor: pointer;
-          white-space: nowrap;
-        }
-
-        .sm-zoom-btn:hover {
-          border-color: var(--accent-gold);
-          color: var(--accent-gold);
         }
 
         /* Footer */
         .sm-footer {
-          background: #0B0B0B;
-          color: var(--ink-light);
-          border-top: 1px solid var(--border-dark);
+          background: var(--navy-deep);
+          color: rgba(255, 255, 255, 0.78);
           padding: 3rem 0;
+          margin-top: 2rem;
         }
 
         .sm-footer-inner {
@@ -1109,15 +1609,38 @@ function SmDanceAcademyPage() {
           gap: 1.5rem;
         }
 
-        /* Bottom-Right Floating Action Icon Stack (Call, WhatsApp, Instagram) */
-        .sm-fab-stack {
+        .sm-footer-links {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 1.25rem;
+        }
+
+        .sm-footer-links a,
+        .sm-footer-links button {
+          background: none;
+          border: none;
+          padding: 0;
+          color: rgba(255, 255, 255, 0.85);
+          text-decoration: none;
+          font-family: var(--font-sans);
+          font-size: 0.86rem;
+          cursor: pointer;
+        }
+
+        .sm-footer-links a:hover,
+        .sm-footer-links button:hover {
+          color: var(--gold-light);
+        }
+
+        /* Floating Quick Buttons */
+        .sm-fab-wrap {
           position: fixed;
-          right: 1.1rem;
+          right: 1.15rem;
           bottom: 1.15rem;
-          z-index: 50;
+          z-index: 45;
           display: flex;
           flex-direction: column;
-          gap: 0.65rem;
+          gap: 0.6rem;
         }
 
         .sm-fab {
@@ -1129,718 +1652,1622 @@ function SmDanceAcademyPage() {
           justify-content: center;
           text-decoration: none;
           color: #fff;
-          box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
-          border: 1px solid rgba(255, 255, 255, 0.18);
-          transition: transform 0.2s ease, box-shadow 0.2s ease;
+          font-size: 1.1rem;
+          box-shadow: 0 10px 24px rgba(14, 23, 44, 0.35);
+          transition: transform 0.2s ease;
         }
 
         .sm-fab:hover {
-          transform: translateY(-2px) scale(1.04);
-          box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55);
-        }
-
-        .sm-fab-call {
-          background: #181818;
-          color: var(--accent-gold);
-        }
-
-        .sm-fab-wa {
-          background: #25D366;
-          color: #fff;
-        }
-
-        .sm-fab-ig {
-          background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);
-          color: #fff;
+          transform: translateY(-2px);
         }
 
         /* Lightbox */
         .sm-lightbox {
           position: fixed;
           inset: 0;
-          z-index: 60;
-          background: rgba(0, 0, 0, 0.88);
+          z-index: 70;
+          background: rgba(10, 17, 34, 0.9);
           display: flex;
           align-items: center;
           justify-content: center;
           padding: 1.5rem;
         }
 
-        .sm-lightbox-box {
-          max-width: min(820px, 94vw);
-          max-height: 90vh;
-          background: #141414;
-          border: 1px solid var(--border-dark);
-          border-radius: 6px;
+        .sm-lightbox-card {
+          max-width: min(860px, 95vw);
+          background: #0e172c;
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          border-radius: 18px;
           overflow: hidden;
-          display: flex;
-          flex-direction: column;
+          color: #fff;
         }
 
-        .sm-lightbox-top {
+        .sm-lightbox-head {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding: 0.75rem 1rem;
-          color: #fff;
-          border-bottom: 1px solid var(--border-dark);
+          padding: 0.85rem 1.2rem;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.12);
         }
 
         .sm-lightbox-media {
-          max-height: 75vh;
+          max-height: 76vh;
           width: 100%;
           object-fit: contain;
+          display: block;
           background: #000;
         }
 
-        @media (max-width: 980px) {
-          .sm-ach-header-split {
+        @media (max-width: 960px) {
+          .sm-hero-grid,
+          .sm-master-grid {
             grid-template-columns: 1fr;
           }
 
-          .sm-ach-grid,
-          .sm-gallery-grid {
+          .sm-action-grid,
+          .sm-cat-grid,
+          .sm-awards-grid,
+          .sm-reviews-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
           }
-        }
 
-        @media (max-width: 920px) {
-          .sm-trial-grid,
-          .sm-studio-split {
-            grid-template-columns: 1fr;
+          .sm-videos-grid,
+          .sm-stats-strip {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
           }
 
-          .sm-studio-media {
-            min-height: 400px;
-          }
-
-          .sm-hero {
-            align-items: flex-start;
-            min-height: 88vh;
-          }
-
-          .sm-hero-content {
-            padding: 2rem 0 3rem;
-          }
-
-          .sm-hero-overlay {
-            background: linear-gradient(
-              180deg,
-              rgba(12, 12, 12, 0.82) 0%,
-              rgba(12, 12, 12, 0.42) 44%,
-              rgba(12, 12, 12, 0.04) 72%,
-              rgba(12, 12, 12, 0.22) 100%
-            );
-          }
-
-          .sm-hero-video {
-            width: 100%;
-            object-position: center 52%;
-            mask-image: none;
-            -webkit-mask-image: none;
+          .sm-stat-box:nth-child(2) {
+            border-right: none;
           }
         }
 
-        @media (max-width: 680px) {
-          .sm-header-contact {
-            display: none;
-          }
-
-          .sm-form-grid,
-          .sm-ach-pillars,
-          .sm-gallery-grid {
+        @media (max-width: 640px) {
+          .sm-action-grid,
+          .sm-cat-grid,
+          .sm-awards-grid,
+          .sm-videos-grid,
+          .sm-reviews-grid,
+          .sm-stats-strip,
+          .sm-form-grid {
             grid-template-columns: 1fr;
           }
 
-          .sm-trial-card,
-          .sm-studio-form-card {
-            padding: 1.5rem;
+          .sm-stat-box {
+            border-right: none;
+            border-bottom: 1px solid var(--border);
           }
 
-          .sm-fab-stack {
-            right: 0.85rem;
-            bottom: 0.95rem;
-            gap: 0.55rem;
-          }
-
-          .sm-fab {
-            width: 44px;
-            height: 44px;
+          .sm-ig-banner {
+            padding: 2rem 1.5rem;
           }
         }
       `}</style>
 
-      {/* Sticky Header */}
-      <header className="sm-header">
-        <div className="sm-shell sm-header-top">
-          <a className="sm-wordmark" href="#home" aria-label="SM DANCE ACADEMY Home">
-            <span className="sm-wordmark-title">SM DANCE ACADEMY</span>
-            <span className="sm-wordmark-sub">Rhythm · Discipline · Expression</span>
-          </a>
-          <UniversalLinks className="sm-header-contact" />
+      {showCurtain && (
+        <StageCurtainIntro
+          key={curtainKey}
+          onComplete={() => setShowCurtain(false)}
+        />
+      )}
+
+      {/* Header */}
+      <header className="sm-navbar">
+        <div className="sm-container sm-navbar-inner">
+          <button
+            type="button"
+            className="sm-brand"
+            onClick={() => navigateTo("home")}
+          >
+            <img
+              src="/logo.png"
+              alt="SM Dance Academy"
+              className="sm-brand-logo"
+            />
+            <span className="sm-brand-text">
+              <strong>SM Dance Academy</strong>
+              <span>Cuffe Parade, Mumbai</span>
+            </span>
+          </button>
+
+          <nav className="sm-nav-links" aria-label="Primary Navigation">
+            <button
+              type="button"
+              className={`sm-nav-btn ${activePage === "fees" ? "is-active" : ""}`}
+              onClick={() => navigateTo("fees")}
+            >
+              Classes &amp; Fees
+            </button>
+            <button
+              type="button"
+              className={`sm-nav-btn ${activePage === "rental" ? "is-active" : ""}`}
+              onClick={() => navigateTo("rental")}
+            >
+              Studio Rental
+            </button>
+            <button
+              type="button"
+              className={`sm-nav-btn ${activePage === "achievements" ? "is-active" : ""}`}
+              onClick={() => navigateTo("achievements")}
+            >
+              Achievements
+            </button>
+            <button
+              type="button"
+              className={`sm-nav-btn ${activePage === "videos" ? "is-active" : ""}`}
+              onClick={() => navigateTo("videos")}
+            >
+              Photos &amp; Videos
+            </button>
+            <button
+              type="button"
+              className="sm-nav-btn"
+              onClick={() => {
+                if (activePage !== "home") {
+                  navigateTo("home");
+                  window.setTimeout(() => {
+                    document
+                      .getElementById("about-master")
+                      ?.scrollIntoView({ behavior: "smooth" });
+                  }, 80);
+                } else {
+                  document
+                    .getElementById("about-master")
+                    ?.scrollIntoView({ behavior: "smooth" });
+                }
+              }}
+            >
+              About Maddy Kasare
+            </button>
+            <button
+              type="button"
+              className={`sm-nav-btn ${activePage === "branch" ? "is-active" : ""}`}
+              onClick={() => navigateTo("branch")}
+            >
+              Branch
+            </button>
+          </nav>
+
+          <button
+            type="button"
+            className="sm-nav-cta"
+            onClick={() => navigateTo("demo")}
+          >
+            Book a free demo
+          </button>
         </div>
-        <nav className="sm-nav" aria-label="Primary Navigation">
-          <div className="sm-shell sm-nav-inner">
-            <a href="#home">Home</a>
-            <a href="#book-trial">Book Trial Class</a>
-            <a href="#book-studio">Book Studio</a>
-            <a href="#ambience">Ambience</a>
-            <a href="#achievements">Achievements</a>
-            <a href="#gallery">Gallery</a>
-          </div>
-        </nav>
       </header>
 
-      <main>
-        {/* 1. Clean Hero Banner — Academy Name, Description & Book Trial Class */}
-        <section className="sm-hero" id="home" aria-labelledby="hero-heading">
-          <div className="sm-hero-stage-wrap">
-            <video
-              className="sm-hero-video"
-              src="/hero-banner.mp4"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-            />
-          </div>
-          <div className="sm-hero-overlay" />
-          <div className="sm-shell sm-hero-content">
-            <p className="sm-eyebrow">Performing Arts &amp; Training Studio</p>
-            <h1 id="hero-heading">SM DANCE ACADEMY</h1>
-            <p className="sm-hero-sub">
-              Where raw passion meets disciplined choreography and expression.
-            </p>
-            <div className="sm-hero-actions">
-              <a className="sm-btn sm-btn-gold" href="#book-trial">
-                Book Trial Class <span aria-hidden="true">↗</span>
-              </a>
+      {/* ==================== HOME VIEW ==================== */}
+      {activePage === "home" && (
+        <main>
+          {/* Editorial Split Hero with /new.png */}
+          <section className="sm-hero">
+            <div className="sm-hero-watermark" aria-hidden="true">
+              SM Dance
             </div>
-          </div>
-        </section>
-
-        {/* 2. Book Trial Class */}
-        <section className="sm-section" id="book-trial">
-          <div className="sm-shell sm-trial-grid">
-            <div>
-              <p className="sm-eyebrow">Step In &amp; Experience</p>
-              <h2
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontSize: "clamp(2.2rem, 4vw, 3.2rem)",
-                  lineHeight: 1.08,
-                  margin: "0 0 1rem",
-                }}
-              >
-                Book a Trial Class
-              </h2>
-              <p style={{ color: "var(--ink-muted)", lineHeight: 1.65, margin: 0 }}>
-                Experience our teaching energy firsthand before committing. Share your details
-                and preferred timing—our team will confirm your trial slot directly on WhatsApp
-                or over a quick call.
-              </p>
-
-              <div className="sm-trial-highlights">
-                <div className="sm-highlight-item">
-                  <strong>All Skill Levels Welcome</strong>
-                  <span>Structured sessions tailored for first-time movers and experienced dancers alike.</span>
+            <div className="sm-container sm-hero-grid">
+              <div>
+                <p className="sm-kicker">
+                  <span className="sm-kicker-line" />
+                  Cuffe Parade, Mumbai
+                </p>
+                <h1>Dance classes that build confidence on stage.</h1>
+                <p className="sm-hero-desc">
+                  Kids Dance, Adult Dance, Ladies Dance, Zumba &amp; Private Coaching led by{" "}
+                  <strong>Maddy Kasare</strong>.{" "}
+                  <strong>Book your free demo class today.</strong>
+                </p>
+                <div className="sm-hero-buttons">
+                  <button
+                    type="button"
+                    className="sm-btn-primary"
+                    onClick={() => navigateTo("demo")}
+                  >
+                    Book a free demo class
+                  </button>
+                  <button
+                    type="button"
+                    className="sm-btn-outline"
+                    onClick={() => navigateTo("fees")}
+                  >
+                    See timings &amp; fees
+                  </button>
                 </div>
-                <div className="sm-highlight-item">
-                  <strong>Direct Studio Confirmation</strong>
-                  <span>
-                    Prefer speaking directly? Call us at{" "}
-                    <a href={PHONE_LINK} style={{ color: "var(--ink-dark)", fontWeight: 600 }}>
-                      09769892490
-                    </a>{" "}
-                    or visit via{" "}
-                    <a
-                      href={DIRECTIONS_LINK}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ color: "var(--ink-dark)", fontWeight: 600 }}
-                    >
-                      Google Maps
-                    </a>
-                    .
-                  </span>
+              </div>
+
+              <div className="sm-hero-visual">
+                <div className="sm-hero-frame">
+                  <img
+                    src="/new.png"
+                    alt="SM Dance Academy live performance and choreography"
+                  />
+                </div>
+                <div className="sm-float-badge-top">
+                  <small>Follow on Instagram</small>
+                  <strong>26.8K+ Dancers &amp; Fans</strong>
+                </div>
+                <div className="sm-float-badge-bottom">
+                  <span className="sm-float-trophy">★</span>
+                  <div>
+                    <small>Fully Air Conditioned Studio</small>
+                    <strong>SM Dance Academy · Mumbai</strong>
+                  </div>
                 </div>
               </div>
             </div>
+          </section>
 
-            <form className="sm-trial-card" onSubmit={handleTrialSubmit}>
-              <div className="sm-form-grid">
-                <label className="sm-field">
-                  <span>Dancer / Student Name</span>
-                  <input name="studentName" autoComplete="name" required placeholder="Your full name" />
-                </label>
+          {/* What Would You Like To Do? (Opens Dedicated Pages) */}
+          <section className="sm-section">
+            <div className="sm-container">
+              <div className="sm-section-top">
+                <div>
+                  <h2 className="sm-section-title">What would you like to do?</h2>
+                  <p className="sm-section-sub">
+                    Tap any card to open its dedicated page.
+                  </p>
+                </div>
+              </div>
 
+              <div className="sm-action-grid">
+                <button
+                  type="button"
+                  className="sm-action-card"
+                  onClick={() => navigateTo("fees")}
+                >
+                  <span className="sm-action-icon">◷</span>
+                  <div>
+                    <strong>Timings &amp; fees</strong>
+                    <span>
+                      Regular Monthly (from ₹1,200), Private &amp; Weekend Batches
+                    </span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  className="sm-action-card is-highlighted"
+                  onClick={() => navigateTo("demo")}
+                >
+                  <span className="sm-action-icon">✦</span>
+                  <div>
+                    <strong>Book a free demo</strong>
+                    <span>Experience a class with Maddy Kasare</span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  className="sm-action-card"
+                  onClick={() => navigateTo("rental")}
+                >
+                  <span className="sm-action-icon">⌂</span>
+                  <div>
+                    <strong>Studio rental</strong>
+                    <span>AC studio space from ₹1,500 / hour</span>
+                  </div>
+                </button>
+
+                <a className="sm-action-card" href={PHONE_LINK}>
+                  <span className="sm-action-icon">☎</span>
+                  <div>
+                    <strong>Call us</strong>
+                    <span>{PHONE_DISPLAY}</span>
+                  </div>
+                </a>
+
+                <button
+                  type="button"
+                  className="sm-action-card"
+                  onClick={() => navigateTo("videos")}
+                >
+                  <span className="sm-action-icon">▶</span>
+                  <div>
+                    <strong>Watch performances</strong>
+                    <span>Choreography reels &amp; studio videos</span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  className="sm-action-card"
+                  onClick={() => navigateTo("achievements")}
+                >
+                  <span className="sm-action-icon">🏆</span>
+                  <div>
+                    <strong>Our achievements</strong>
+                    <span>Awards, trophies &amp; studio gallery</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* Styles Ticker Ribbon */}
+          <div className="sm-ticker" aria-hidden="true">
+            <div className="sm-container sm-ticker-inner">
+              <span>Kids Dance</span>
+              <span className="sm-ticker-dot">✦</span>
+              <span>Adult Choreography</span>
+              <span className="sm-ticker-dot">✦</span>
+              <span>Ladies Dance</span>
+              <span className="sm-ticker-dot">✦</span>
+              <span>Ladies Zumba</span>
+              <span className="sm-ticker-dot">✦</span>
+              <span>Private Coaching</span>
+              <span className="sm-ticker-dot">✦</span>
+              <span>Studio Rental</span>
+            </div>
+          </div>
+
+          {/* Stats Strip + 3 Segregated Program Categories ("More than dance") */}
+          <section className="sm-section">
+            <div className="sm-container">
+              <div className="sm-stats-strip">
+                <div className="sm-stat-box">
+                  <strong>12 / mo</strong>
+                  <span>MWF regular sessions (1 hr each)</span>
+                </div>
+                <div className="sm-stat-box">
+                  <strong>100% AC</strong>
+                  <span>Fully air-conditioned Cuffe Parade studio</span>
+                </div>
+                <div className="sm-stat-box">
+                  <strong>1 Branch</strong>
+                  <span>Badhwar Park, Cuffe Parade, Mumbai</span>
+                </div>
+                <div className="sm-stat-box">
+                  <strong>26.8K</strong>
+                  <span>Instagram followers &amp; community</span>
+                </div>
+              </div>
+
+              <div className="sm-section-top">
+                <div>
+                  <p className="sm-kicker">
+                    <span className="sm-kicker-line" />
+                    Programs &amp; Studio Space
+                  </p>
+                  <h2 className="sm-section-title">
+                    Regular batches, private coaching &amp; studio rental
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  className="sm-btn-outline"
+                  onClick={() => navigateTo("fees")}
+                >
+                  See all timings &amp; fees
+                </button>
+              </div>
+
+              <div className="sm-cat-grid">
+                <button
+                  type="button"
+                  className="sm-cat-card"
+                  onClick={() => navigateTo("fees")}
+                >
+                  <div className="sm-cat-left">
+                    <div className="sm-cat-thumb">
+                      <img src="/ambience-1.png" alt="Regular Monthly Classes" />
+                    </div>
+                    <div>
+                      <strong>Regular Monthly Classes</strong>
+                      <span>Kids, Adult, Ladies &amp; Zumba · from ₹1,200/mo</span>
+                    </div>
+                  </div>
+                  <span className="sm-cat-arrow">→</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="sm-cat-card"
+                  onClick={() => navigateTo("fees")}
+                >
+                  <div className="sm-cat-left">
+                    <div className="sm-cat-thumb">★</div>
+                    <div>
+                      <strong>Private &amp; Weekend Batches</strong>
+                      <span>1-on-1 from ₹700/hr · Weekend from ₹1,500/mo</span>
+                    </div>
+                  </div>
+                  <span className="sm-cat-arrow">→</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="sm-cat-card"
+                  onClick={() => navigateTo("rental")}
+                >
+                  <div className="sm-cat-left">
+                    <div className="sm-cat-thumb">
+                      <img src="/ambience-2.png" alt="Studio Rental" />
+                    </div>
+                    <div>
+                      <strong>Studio Rental</strong>
+                      <span>1 Hr ₹1,500 · 3 Hrs ₹4,000 · 5 Hrs ₹6,500</span>
+                    </div>
+                  </div>
+                  <span className="sm-cat-arrow">→</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* Awards & Big Stages */}
+          <section className="sm-section sm-section-alt">
+            <div className="sm-container">
+              <div className="sm-section-top">
+                <div>
+                  <p className="sm-kicker">
+                    <span className="sm-kicker-line" />
+                    Proud moments
+                  </p>
+                  <h2 className="sm-section-title">Awards &amp; big stages</h2>
+                </div>
+                <button
+                  type="button"
+                  className="sm-btn-outline"
+                  onClick={() => navigateTo("achievements")}
+                >
+                  See all 8 achievements
+                </button>
+              </div>
+
+              <div className="sm-awards-grid">
+                {achievementItems.slice(0, 3).map((item) => (
+                  <button
+                    key={item.src}
+                    type="button"
+                    className="sm-award-card"
+                    onClick={() => navigateTo("achievements")}
+                  >
+                    <div className="sm-award-img">
+                      <img src={item.src} alt={item.title} loading="lazy" />
+                    </div>
+                    <div className="sm-award-body">
+                      <small>{item.year}</small>
+                      <h3>{item.title}</h3>
+                      <p>{item.description}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* See Them Perform (Videos) */}
+          <section className="sm-section">
+            <div className="sm-container">
+              <div className="sm-section-top">
+                <div>
+                  <p className="sm-kicker">
+                    <span className="sm-kicker-line" />
+                    Watch
+                  </p>
+                  <h2 className="sm-section-title">See them perform</h2>
+                </div>
+                <button
+                  type="button"
+                  className="sm-btn-outline"
+                  onClick={() => navigateTo("videos")}
+                >
+                  All 6 videos
+                </button>
+              </div>
+
+              <div className="sm-videos-grid">
+                {galleryVideos.slice(0, 4).map((vid) => (
+                  <div key={vid.src} className="sm-video-card">
+                    <div className="sm-video-frame">
+                      <video
+                        src={vid.src}
+                        controls
+                        playsInline
+                        preload="metadata"
+                      />
+                      <button
+                        type="button"
+                        className="sm-video-expand"
+                        onClick={() => setLightboxItem(vid)}
+                      >
+                        Expand
+                      </button>
+                    </div>
+                    <span className="sm-video-title">{vid.title}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* About Maddy Kasare (/master.jpg) */}
+          <section className="sm-section sm-section-alt" id="about-master">
+            <div className="sm-container sm-master-grid">
+              <div className="sm-master-photo-wrap">
+                <div className="sm-master-photo">
+                  <img
+                    src="/master.jpg"
+                    alt="Maddy Kasare — Founder & Master Choreographer at SM Dance Academy"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <p className="sm-kicker">
+                  <span className="sm-kicker-line" />
+                  Founder &amp; master choreographer
+                </p>
+                <h2 className="sm-section-title">Maddy Kasare</h2>
+                <p
+                  style={{
+                    color: "var(--ink-muted)",
+                    lineHeight: 1.7,
+                    fontSize: "1.02rem",
+                    marginTop: "1rem",
+                  }}
+                >
+                  Maddy Kasare leads SM Dance Academy in Cuffe Parade, Mumbai with a focus on
+                  musicality, discipline, and stage-ready confidence. From young kids stepping
+                  onto the dance floor for the first time to ladies’ fitness batches and
+                  intensive private coaching, every session is crafted to bring out each
+                  dancer’s best.
+                </p>
+
+                <ul className="sm-master-bullets">
+                  <li>Founder &amp; Lead Choreographer at SM Dance Academy</li>
+                  <li>Kids, Adults, Ladies Dance &amp; Zumba Specialist</li>
+                  <li>1-on-1 Studio, Home &amp; Online Private Coaching</li>
+                </ul>
+
+                <div className="sm-hero-buttons">
+                  <button
+                    type="button"
+                    className="sm-btn-primary"
+                    onClick={() => navigateTo("demo")}
+                  >
+                    Train with Maddy Kasare
+                  </button>
+                  <button
+                    type="button"
+                    className="sm-btn-outline"
+                    onClick={() => navigateTo("fees")}
+                  >
+                    View class fees
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Reviews Section */}
+          <section className="sm-section">
+            <div className="sm-container">
+              <div className="sm-section-top">
+                <div>
+                  <p className="sm-kicker">
+                    <span className="sm-kicker-line" />
+                    What students &amp; parents say
+                  </p>
+                  <h2 className="sm-section-title">
+                    Trusted by dancers across South Mumbai
+                  </h2>
+                </div>
+              </div>
+
+              <div className="sm-reviews-grid">
+                {parentReviews.map((rev) => (
+                  <article key={rev.tag} className="sm-review-card">
+                    <div>
+                      <div className="sm-stars" aria-label="5 out of 5 stars">
+                        ★★★★★
+                      </div>
+                      <p className="sm-review-quote">{rev.quote}</p>
+                    </div>
+                    <span className="sm-review-tag">{rev.tag}</span>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Single Branch Section */}
+          <section className="sm-section sm-section-alt">
+            <div className="sm-container">
+              <div className="sm-section-top">
+                <div>
+                  <p className="sm-kicker">
+                    <span className="sm-kicker-line" />
+                    Visit us
+                  </p>
+                  <h2 className="sm-section-title">Our studio branch</h2>
+                  <p className="sm-section-sub">
+                    Fully air-conditioned dance floor in the heart of Cuffe Parade, Mumbai.
+                  </p>
+                </div>
+              </div>
+
+              <div className="sm-branch-single">
+                <div className="sm-branch-left">
+                  <span className="sm-action-icon">📍</span>
+                  <div>
+                    <small
+                      style={{
+                        color: "var(--gold)",
+                        fontWeight: 700,
+                        fontSize: "0.75rem",
+                        letterSpacing: "0.06em",
+                      }}
+                    >
+                      CUFFE PARADE · MUMBAI
+                    </small>
+                    <h3
+                      style={{
+                        fontFamily: "var(--font-serif)",
+                        fontSize: "1.45rem",
+                        margin: "0.2rem 0 0.4rem",
+                        color: "var(--navy)",
+                      }}
+                    >
+                      SM Dance Academy — Badhwar Park
+                    </h3>
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: "0.9rem",
+                        color: "var(--ink-muted)",
+                        lineHeight: 1.55,
+                      }}
+                    >
+                      {STUDIO_ADDRESS}
+                    </p>
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+                  <a
+                    href={DIRECTIONS_LINK}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="sm-btn-primary"
+                  >
+                    Open Google Maps →
+                  </a>
+                  <button
+                    type="button"
+                    className="sm-btn-outline"
+                    onClick={() => navigateTo("branch")}
+                  >
+                    Branch details
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Instagram Follow Banner (26.8K Followers) */}
+          <section className="sm-section">
+            <div className="sm-container">
+              <div className="sm-ig-banner">
+                <div>
+                  <div className="sm-ig-handle">
+                    <span>◎</span>
+                    <span>@s_m_danceacademy</span>
+                  </div>
+                  <h2>
+                    Join <span>26.8K</span> followers
+                  </h2>
+                  <p>
+                    New routines, stage shows, and behind-the-scenes reels every week.
+                  </p>
+                </div>
+
+                <a
+                  href={INSTAGRAM_LINK}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sm-btn-gold"
+                >
+                  Follow on Instagram
+                </a>
+              </div>
+            </div>
+          </section>
+        </main>
+      )}
+
+      {/* ==================== PAGE 2: TIMINGS & FEES ==================== */}
+      {activePage === "fees" && (
+        <main className="sm-subpage">
+          <div className="sm-container">
+            <div className="sm-back-bar">
+              <button
+                type="button"
+                className="sm-btn-outline"
+                onClick={() => navigateTo("home")}
+              >
+                ← Back to Home
+              </button>
+              <button
+                type="button"
+                className="sm-btn-primary"
+                onClick={() => navigateTo("demo")}
+              >
+                Book a free demo class
+              </button>
+            </div>
+
+            <div className="sm-section-top">
+              <div>
+                <p className="sm-kicker">
+                  <span className="sm-kicker-line" />
+                  Transparent Fee Structure
+                </p>
+                <h1 className="sm-section-title">Classes, Timings &amp; Fees</h1>
+                <p className="sm-section-sub">
+                  Choose between Regular Monthly Classes, 1-on-1 Private Coaching, or Weekend
+                  Special Private Batches.
+                </p>
+              </div>
+            </div>
+
+            {/* Category 1: Regular Monthly Classes */}
+            <section className="sm-fee-category">
+              <div className="sm-fee-header">
+                <h3>1. Regular Monthly Classes</h3>
+                <span className="sm-fee-badge">Monday, Wednesday, Friday</span>
+              </div>
+
+              <div className="sm-fee-cards">
+                {regularMonthlyClasses.map((cls) => (
+                  <div key={cls.name} className="sm-fee-item">
+                    <div>
+                      <strong>{cls.name}</strong>
+                      <div className="sm-fee-price">{cls.fee}</div>
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: "0.85rem",
+                          color: "var(--ink-muted)",
+                        }}
+                      >
+                        {cls.note}
+                      </p>
+                    </div>
+                    <a
+                      href={buildWhatsAppUrl(
+                        `Hello SM Dance Academy, I would like to enrol in ${cls.name} (${cls.fee}/month - MWF).`,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="sm-btn-outline"
+                      style={{ width: "100%", justifyContent: "center" }}
+                    >
+                      Enquire on WhatsApp
+                    </a>
+                  </div>
+                ))}
+              </div>
+
+              <div className="sm-fee-meta-box">
+                <span>
+                  <strong>Days:</strong> Monday, Wednesday, Friday
+                </span>
+                <span>
+                  <strong>Schedule:</strong> 12 sessions / month · 1 hour per session
+                </span>
+                <span>
+                  <strong>Facility:</strong> Fully Air Conditioned Studio
+                </span>
+                <span>
+                  <strong>Registration Charges:</strong> ₹500
+                </span>
+              </div>
+            </section>
+
+            {/* Category 2: Private Classes */}
+            <section className="sm-fee-category">
+              <div className="sm-fee-header">
+                <h3>2. Private Classes</h3>
+                <span className="sm-fee-badge">1-on-1 Personalized Coaching</span>
+              </div>
+
+              <div className="sm-fee-cards">
+                {privateClasses.map((priv) => (
+                  <div key={priv.type} className="sm-fee-item">
+                    <div>
+                      <strong>{priv.type}</strong>
+                      <div className="sm-fee-price">{priv.fee}</div>
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: "0.85rem",
+                          color: "var(--ink-muted)",
+                        }}
+                      >
+                        {priv.detail}
+                      </p>
+                    </div>
+                    <a
+                      href={buildWhatsAppUrl(
+                        `Hello SM Dance Academy, I would like to book ${priv.type} (${priv.fee}).`,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="sm-btn-outline"
+                      style={{ width: "100%", justifyContent: "center" }}
+                    >
+                      Book {priv.type}
+                    </a>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Category 3: Weekend Special Private Batch */}
+            <section className="sm-fee-category">
+              <div className="sm-fee-header">
+                <h3>3. Weekend Special Private Batch</h3>
+                <span className="sm-fee-badge">Saturday &amp; Sunday Batches</span>
+              </div>
+
+              <div className="sm-fee-cards">
+                {weekendSpecialBatches.map((wk) => (
+                  <div key={wk.batch} className="sm-fee-item">
+                    <div>
+                      <strong>{wk.batch}</strong>
+                      <div className="sm-fee-price">{wk.fee}</div>
+                      <p
+                        style={{
+                          margin: "0 0 0.35rem",
+                          fontSize: "0.82rem",
+                          fontWeight: 700,
+                          color: "var(--gold)",
+                        }}
+                      >
+                        {wk.classes}
+                      </p>
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: "0.85rem",
+                          color: "var(--ink-muted)",
+                        }}
+                      >
+                        {wk.detail}
+                      </p>
+                    </div>
+                    <a
+                      href={buildWhatsAppUrl(
+                        `Hello SM Dance Academy, I would like to join the Weekend Special Private Batch: ${wk.batch} (${wk.classes} - ${wk.fee}).`,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="sm-btn-outline"
+                      style={{ width: "100%", justifyContent: "center" }}
+                    >
+                      Enquire on WhatsApp
+                    </a>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+        </main>
+      )}
+
+      {/* ==================== PAGE 3: STUDIO RENTAL ==================== */}
+      {activePage === "rental" && (
+        <main className="sm-subpage">
+          <div className="sm-container">
+            <div className="sm-back-bar">
+              <button
+                type="button"
+                className="sm-btn-outline"
+                onClick={() => navigateTo("home")}
+              >
+                ← Back to Home
+              </button>
+              <a
+                href={DIRECTIONS_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sm-btn-outline"
+              >
+                View Studio Location →
+              </a>
+            </div>
+
+            <div className="sm-section-top">
+              <div>
+                <p className="sm-kicker">
+                  <span className="sm-kicker-line" />
+                  Fully Air-Conditioned Dance Floor
+                </p>
+                <h1 className="sm-section-title">Studio Rental</h1>
+                <p className="sm-section-sub">
+                  Rent our mirrored, sound-equipped studio in Cuffe Parade for rehearsals,
+                  workshops, auditions, and video shoots.
+                </p>
+              </div>
+            </div>
+
+            {/* Studio Rental Charges Cards */}
+            <div className="sm-fee-category">
+              <div className="sm-fee-header">
+                <h3>Studio Rental Charges</h3>
+                <span className="sm-fee-badge">Cuffe Parade · Fully Air Conditioned</span>
+              </div>
+
+              <div className="sm-fee-cards">
+                {studioRentalPackages.map((pkg) => (
+                  <div key={pkg.duration} className="sm-fee-item">
+                    <div>
+                      <strong>{pkg.duration}</strong>
+                      <div className="sm-fee-price">{pkg.fee}</div>
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: "0.86rem",
+                          color: "var(--ink-muted)",
+                        }}
+                      >
+                        {pkg.idealFor}
+                      </p>
+                    </div>
+                    <a
+                      href={buildWhatsAppUrl(
+                        `Hello SM Dance Academy, I would like to book Studio Rental for ${pkg.duration} (${pkg.fee}).`,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="sm-btn-primary"
+                      style={{ width: "100%", justifyContent: "center" }}
+                    >
+                      Book {pkg.duration} Slot
+                    </a>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Studio Rental Quick Booking Form */}
+            <div className="sm-form-card">
+              <h2
+                style={{
+                  fontFamily: "var(--font-serif)",
+                  fontSize: "1.8rem",
+                  margin: "0 0 0.5rem",
+                  color: "var(--navy)",
+                }}
+              >
+                Check Studio Availability
+              </h2>
+              <p
+                style={{
+                  margin: "0 0 1.5rem",
+                  color: "var(--ink-muted)",
+                  fontSize: "0.94rem",
+                }}
+              >
+                Select your rental duration and preferred time—your request opens directly in
+                WhatsApp.
+              </p>
+
+              <form onSubmit={handleRentalSubmit} className="sm-form-grid">
                 <label className="sm-field">
-                  <span>Phone Number</span>
+                  <span>Your Name / Crew Name *</span>
                   <input
-                    name="phone"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
+                    name="renterName"
+                    type="text"
                     required
-                    placeholder="Mobile / WhatsApp number"
+                    placeholder="Full name or group name"
                   />
                 </label>
 
                 <label className="sm-field">
-                  <span>Age Group</span>
-                  <select name="ageGroup" defaultValue="" required>
-                    <option value="" disabled>
-                      Select age group
-                    </option>
-                    <option>Kids</option>
-                    <option>Teens</option>
-                    <option>Adults</option>
+                  <span>Phone Number *</span>
+                  <input
+                    name="phone"
+                    type="tel"
+                    required
+                    placeholder="Your WhatsApp number"
+                  />
+                </label>
+
+                <label className="sm-field">
+                  <span>Rental Duration Package *</span>
+                  <select name="packageChoice" required defaultValue="">
+                    <option value="">Choose duration</option>
+                    <option value="1 Hour — ₹1,500">1 Hour — ₹1,500</option>
+                    <option value="3 Hours — ₹4,000">3 Hours — ₹4,000</option>
+                    <option value="5 Hours — ₹6,500">5 Hours — ₹6,500</option>
                   </select>
                 </label>
 
                 <label className="sm-field">
-                  <span>Preferred Time Window</span>
-                  <select name="timeWindow" defaultValue="" required>
-                    <option value="" disabled>
-                      Select timing
+                  <span>Purpose of Booking *</span>
+                  <select name="purpose" required defaultValue="">
+                    <option value="">Select purpose</option>
+                    <option value="Dance Rehearsal / Practice">
+                      Dance Rehearsal / Practice
                     </option>
-                    <option>Morning</option>
-                    <option>Afternoon</option>
-                    <option>Evening</option>
+                    <option value="Reel / Video Shoot">Reel / Video Shoot</option>
+                    <option value="Workshop / Masterclass">Workshop / Masterclass</option>
+                    <option value="Wedding / Event Practice">
+                      Wedding / Event Practice
+                    </option>
+                  </select>
+                </label>
+
+                <label className="sm-field">
+                  <span>Preferred Date</span>
+                  <input name="preferredDate" type="date" />
+                </label>
+
+                <label className="sm-field">
+                  <span>Preferred Time Window *</span>
+                  <input
+                    name="timeSlot"
+                    type="text"
+                    required
+                    placeholder="e.g. 2:00 PM – 5:00 PM"
+                  />
+                </label>
+
+                <div className="sm-field-full">
+                  <button type="submit" className="sm-btn-primary">
+                    Send Studio Rental Enquiry on WhatsApp →
+                  </button>
+                </div>
+              </form>
+
+              {rentalSubmittedUrl && (
+                <p style={{ marginTop: "1rem", fontSize: "0.88rem" }}>
+                  Message prepared! If WhatsApp didn’t open automatically,{" "}
+                  <a href={rentalSubmittedUrl} target="_blank" rel="noopener noreferrer">
+                    click here to continue
+                  </a>
+                  .
+                </p>
+              )}
+            </div>
+          </div>
+        </main>
+      )}
+
+      {/* ==================== PAGE 4: BOOK A FREE DEMO ==================== */}
+      {activePage === "demo" && (
+        <main className="sm-subpage">
+          <div className="sm-container" style={{ maxWidth: "820px" }}>
+            <div className="sm-back-bar">
+              <button
+                type="button"
+                className="sm-btn-outline"
+                onClick={() => navigateTo("home")}
+              >
+                ← Back to Home
+              </button>
+              <button
+                type="button"
+                className="sm-btn-outline"
+                onClick={() => navigateTo("fees")}
+              >
+                View Timings &amp; Fees
+              </button>
+            </div>
+
+            <div className="sm-form-card">
+              <p className="sm-kicker">
+                <span className="sm-kicker-line" />
+                Start Your Dance Journey
+              </p>
+              <h1 className="sm-section-title" style={{ marginBottom: "0.65rem" }}>
+                Book a free demo class
+              </h1>
+              <p
+                style={{
+                  margin: "0 0 1.75rem",
+                  color: "var(--ink-muted)",
+                  lineHeight: 1.6,
+                }}
+              >
+                Fill in the student’s details below and we’ll prepare your WhatsApp booking
+                message for SM Dance Academy, Cuffe Parade.
+              </p>
+
+              <form onSubmit={handleDemoSubmit} className="sm-form-grid">
+                <label className="sm-field">
+                  <span>Student Name *</span>
+                  <input
+                    name="studentName"
+                    type="text"
+                    required
+                    placeholder="Enter student name"
+                  />
+                </label>
+
+                <label className="sm-field">
+                  <span>Age / Age Group *</span>
+                  <input
+                    name="ageGroup"
+                    type="text"
+                    required
+                    placeholder="e.g. 7 years, Teen, Adult"
+                  />
+                </label>
+
+                <label className="sm-field">
+                  <span>Phone Number *</span>
+                  <input
+                    name="phone"
+                    type="tel"
+                    required
+                    placeholder="Your contact number"
+                  />
+                </label>
+
+                <label className="sm-field">
+                  <span>Class Category *</span>
+                  <select name="batchCategory" required defaultValue="">
+                    <option value="">Choose a class</option>
+                    <option value="Kids Dance (₹1,200/month)">
+                      Kids Dance (₹1,200/month)
+                    </option>
+                    <option value="Adult Dance (₹2,000/month)">
+                      Adult Dance (₹2,000/month)
+                    </option>
+                    <option value="Ladies Dance (₹1,500/month)">
+                      Ladies Dance (₹1,500/month)
+                    </option>
+                    <option value="Ladies Zumba (₹1,200/month)">
+                      Ladies Zumba (₹1,200/month)
+                    </option>
+                    <option value="Private Class (Online / Studio / Home)">
+                      Private Class (Online / Studio / Home)
+                    </option>
+                    <option value="Weekend Special Private Batch">
+                      Weekend Special Private Batch
+                    </option>
                   </select>
                 </label>
 
                 <label className="sm-field sm-field-full">
-                  <span>Dance Interest / Experience Level</span>
-                  <select name="interest" defaultValue="" required>
-                    <option value="" disabled>
-                      Choose your focus
+                  <span>Preferred Days / Time *</span>
+                  <select name="preferredTiming" required defaultValue="">
+                    <option value="">Choose preferred days</option>
+                    <option value="Monday, Wednesday, Friday (Regular Batch)">
+                      Monday, Wednesday, Friday (Regular Batch)
                     </option>
-                    <option>Beginner Foundation</option>
-                    <option>Intermediate Choreography</option>
-                    <option>Freestyle &amp; Hip-Hop</option>
-                    <option>Bollywood &amp; Contemporary</option>
-                    <option>Wedding / Event Choreography</option>
+                    <option value="Saturday Only (Weekend Batch)">
+                      Saturday Only (Weekend Batch)
+                    </option>
+                    <option value="Sunday Only (Weekend Batch)">
+                      Sunday Only (Weekend Batch)
+                    </option>
+                    <option value="Saturday + Sunday (Weekend Batch)">
+                      Saturday + Sunday (Weekend Batch)
+                    </option>
+                    <option value="Flexible Private Slot">Flexible Private Slot</option>
                   </select>
                 </label>
-              </div>
 
-              <button
-                className="sm-btn sm-btn-dark"
-                type="submit"
-                style={{ width: "100%", marginTop: "1.35rem" }}
-              >
-                Book Trial Class via WhatsApp <span aria-hidden="true">↗</span>
-              </button>
+                <div className="sm-field-full">
+                  <button type="submit" className="sm-btn-primary">
+                    Continue on WhatsApp →
+                  </button>
+                </div>
+              </form>
 
-              <p className="sm-form-note">
-                Opens WhatsApp with your trial request ready to send to SM DANCE ACADEMY.
-              </p>
-
-              {trialLink && (
-                <p className="sm-form-confirm" role="status">
-                  WhatsApp didn’t open automatically?{" "}
-                  <a href={trialLink} target="_blank" rel="noopener noreferrer">
-                    Tap here to send your trial booking.
+              {demoSubmittedUrl && (
+                <p style={{ marginTop: "1rem", fontSize: "0.88rem" }}>
+                  Your demo request is ready! If WhatsApp didn’t open,{" "}
+                  <a href={demoSubmittedUrl} target="_blank" rel="noopener noreferrer">
+                    click here to send
                   </a>
+                  .
                 </p>
               )}
-            </form>
-          </div>
-        </section>
-
-        {/* 3. Book Studio (50/50 Split: studio-vid on left, Availability & Booking on right) */}
-        <section className="sm-studio-section" id="book-studio">
-          <div className="sm-shell sm-studio-split">
-            <div className="sm-studio-media">
-              <video
-                ref={studioVideoRef}
-                src="/studio-vid.mp4"
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-              />
-              <div className="sm-studio-media-badge">
-                <div>
-                  <strong style={{ display: "block", fontSize: "0.9rem" }}>
-                    SM DANCE ACADEMY Floor
-                  </strong>
-                  <span style={{ fontSize: "0.78rem", color: "var(--ink-light-muted)" }}>
-                    Mirrors · Acoustics · Performance Lighting
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  className="sm-mute-btn"
-                  onClick={toggleStudioMute}
-                  aria-label={studioMuted ? "Unmute studio video" : "Mute studio video"}
-                >
-                  {studioMuted ? "Unmute Audio" : "Mute Audio"}
-                </button>
-              </div>
-            </div>
-
-            <div className="sm-studio-form-card">
-              <p className="sm-eyebrow">Studio Space Reservation</p>
-              <h2>Book the Studio</h2>
-              <p>
-                Reserve our mirrored dance floor for rehearsals, content shoots, workshops, or
-                private practice. Check slot availability directly with our team.
-              </p>
-
-              <form onSubmit={handleStudioSubmit}>
-                <div className="sm-form-grid">
-                  <label className="sm-field">
-                    <span>Your Name / Crew Name</span>
-                    <input name="bookerName" required placeholder="Name or group" />
-                  </label>
-
-                  <label className="sm-field">
-                    <span>Phone Number</span>
-                    <input name="phone" type="tel" inputMode="tel" required placeholder="Contact number" />
-                  </label>
-
-                  <label className="sm-field">
-                    <span>Purpose</span>
-                    <select name="purpose" defaultValue="" required>
-                      <option value="" disabled>
-                        Select purpose
-                      </option>
-                      <option>Dance Rehearsal</option>
-                      <option>Video / Reel Shoot</option>
-                      <option>Workshop / Masterclass</option>
-                      <option>Private Practice</option>
-                    </select>
-                  </label>
-
-                  <label className="sm-field">
-                    <span>Preferred Date</span>
-                    <input name="preferredDate" type="date" />
-                  </label>
-
-                  <label className="sm-field sm-field-full">
-                    <span>Preferred Availability Slot</span>
-                    <select name="timeSlot" defaultValue="" required>
-                      <option value="" disabled>
-                        Choose time window
-                      </option>
-                      <option>Morning Slot</option>
-                      <option>Afternoon Slot</option>
-                      <option>Evening Slot</option>
-                      <option>Full-Day Block</option>
-                    </select>
-                  </label>
-
-                  <label className="sm-field sm-field-full">
-                    <span>Session Notes (Optional)</span>
-                    <textarea
-                      name="notes"
-                      rows={2}
-                      placeholder="Group size, lighting preference, or duration"
-                    />
-                  </label>
-                </div>
-
-                <button
-                  className="sm-btn sm-btn-gold"
-                  type="submit"
-                  style={{ width: "100%", marginTop: "1.35rem" }}
-                >
-                  Check Availability &amp; Book via WhatsApp <span aria-hidden="true">↗</span>
-                </button>
-
-                <p className="sm-form-note">
-                  Instant WhatsApp message with your requested date and slot for live availability
-                  confirmation.
-                </p>
-
-                {studioLink && (
-                  <p className="sm-form-confirm" role="status">
-                    WhatsApp didn’t open?{" "}
-                    <a href={studioLink} target="_blank" rel="noopener noreferrer">
-                      Open your studio availability request here.
-                    </a>
-                  </p>
-                )}
-              </form>
             </div>
           </div>
-        </section>
+        </main>
+      )}
 
-        {/* 4. Ambience — All 11 Unique Studio Photos */}
-        <section className="sm-ambience-section" id="ambience">
-          <div className="sm-shell sm-ambience-top">
-            <div className="sm-section-header" style={{ marginBottom: 0 }}>
-              <p className="sm-eyebrow">Inside the Academy</p>
-              <h2>Studio Ambience</h2>
-              <p>
-                Designed to inspire confidence and focus—explore all eleven views of our floors,
-                mirrors, lighting, and atmosphere.
-              </p>
-            </div>
-
-            <div className="sm-ambience-controls" aria-label="Ambience gallery controls">
+      {/* ==================== PAGE 5: ACHIEVEMENTS & AMBIENCE ==================== */}
+      {activePage === "achievements" && (
+        <main className="sm-subpage">
+          <div className="sm-container">
+            <div className="sm-back-bar">
               <button
                 type="button"
-                className="sm-icon-btn"
-                onClick={() => scrollAmbience("prev")}
-                aria-label="Previous ambience view"
+                className="sm-btn-outline"
+                onClick={() => navigateTo("home")}
               >
-                ←
+                ← Back to Home
               </button>
               <button
                 type="button"
-                className="sm-icon-btn"
-                onClick={() => scrollAmbience("next")}
-                aria-label="Next ambience view"
+                className="sm-btn-primary"
+                onClick={() => navigateTo("demo")}
               >
-                →
+                Join SM Dance Academy
               </button>
             </div>
-          </div>
 
-          <div ref={ambienceTrackRef} className="sm-ambience-track">
-            {ambienceSlides.map((item) => (
-              <article className="sm-ambience-card" key={item.src}>
-                <div
-                  className="sm-ambience-card-img"
-                  onClick={() =>
-                    setLightboxItem({
-                      type: "image",
-                      src: item.src,
-                      title: item.title,
-                      subtitle: item.tag,
-                    })
-                  }
-                >
-                  <img src={item.src} alt={item.title} loading="lazy" />
-                </div>
-                <div className="sm-ambience-card-body">
-                  <small>{item.tag}</small>
-                  <h3>{item.title}</h3>
-                  <p>{item.caption}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* 5. Achievements — All 8 Unique Achievement Photos */}
-        <section className="sm-section" id="achievements">
-          <div className="sm-shell">
-            <div className="sm-ach-header-split">
+            <div className="sm-section-top">
               <div>
-                <p className="sm-eyebrow">Pride on Every Stage</p>
-                <h2
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: "clamp(2.2rem, 4vw, 3.2rem)",
-                    lineHeight: 1.08,
-                    margin: "0 0 0.9rem",
-                  }}
-                >
-                  Achievements &amp; Milestones
-                </h2>
-                <p style={{ color: "var(--ink-muted)", lineHeight: 1.65, margin: 0 }}>
-                  Every trophy and stage appearance reflects months of discipline, teamwork, and
-                  artistic growth from our dancers and mentors. Tap any frame to inspect up close.
+                <p className="sm-kicker">
+                  <span className="sm-kicker-line" />
+                  Awards, Competitions &amp; Studio Space
                 </p>
-              </div>
-
-              <div className="sm-ach-pillars">
-                <div className="sm-ach-pillar">
-                  <strong>Championships</strong>
-                  <span>Standout choreography &amp; synchronization on regional stages.</span>
-                </div>
-                <div className="sm-ach-pillar">
-                  <strong>Student Growth</strong>
-                  <span>From first trial class to confident live stage performances.</span>
-                </div>
-                <div className="sm-ach-pillar">
-                  <strong>Dance Culture</strong>
-                  <span>Rooted in musicality, consistency, and creative excellence.</span>
-                </div>
+                <h1 className="sm-section-title">Achievements &amp; Studio Ambience</h1>
+                <p className="sm-section-sub">
+                  Tap any photo to inspect full screen.
+                </p>
               </div>
             </div>
 
-            <div className="sm-ach-grid">
+            <div className="sm-awards-grid" style={{ marginBottom: "4rem" }}>
               {achievementItems.map((ach) => (
                 <button
                   key={ach.src}
                   type="button"
-                  className="sm-ach-card"
+                  className="sm-award-card"
                   onClick={() =>
                     setLightboxItem({
                       type: "image",
                       src: ach.src,
                       title: ach.title,
-                      subtitle: ach.subtitle,
+                      subtitle: ach.description,
                     })
                   }
-                  aria-label={`View ${ach.title}`}
                 >
-                  <div className="sm-ach-card-img">
+                  <div className="sm-award-img">
                     <img src={ach.src} alt={ach.title} loading="lazy" />
                   </div>
-                  <div className="sm-ach-card-body">
-                    <strong>{ach.title}</strong>
-                    <span>{ach.subtitle}</span>
+                  <div className="sm-award-body">
+                    <small>{ach.year}</small>
+                    <h3>{ach.title}</h3>
+                    <p>{ach.description}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="sm-section-top">
+              <div>
+                <p className="sm-kicker">
+                  <span className="sm-kicker-line" />
+                  Inside Our Cuffe Parade Studio
+                </p>
+                <h2 className="sm-section-title">Training Ambience</h2>
+              </div>
+            </div>
+
+            <div className="sm-awards-grid">
+              {ambienceSlides.map((slide) => (
+                <button
+                  key={slide.src}
+                  type="button"
+                  className="sm-award-card"
+                  onClick={() =>
+                    setLightboxItem({
+                      type: "image",
+                      src: slide.src,
+                      title: slide.title,
+                      subtitle: slide.caption,
+                    })
+                  }
+                >
+                  <div className="sm-award-img">
+                    <img src={slide.src} alt={slide.title} loading="lazy" />
+                  </div>
+                  <div className="sm-award-body">
+                    <small>{slide.tag}</small>
+                    <h3>{slide.title}</h3>
+                    <p>{slide.caption}</p>
                   </div>
                 </button>
               ))}
             </div>
           </div>
-        </section>
+        </main>
+      )}
 
-        {/* 6. Gallery — All 6 Choreography Videos */}
-        <section className="sm-gallery-section" id="gallery">
-          <div className="sm-shell">
-            <div className="sm-section-header">
-              <p className="sm-eyebrow">In Motion</p>
-              <h2>Academy Video Gallery</h2>
-              <p>
-                Watch all six choreography reels in action straight from SM DANCE ACADEMY.
-              </p>
+      {/* ==================== PAGE 6: PHOTOS & VIDEOS ==================== */}
+      {activePage === "videos" && (
+        <main className="sm-subpage">
+          <div className="sm-container">
+            <div className="sm-back-bar">
+              <button
+                type="button"
+                className="sm-btn-outline"
+                onClick={() => navigateTo("home")}
+              >
+                ← Back to Home
+              </button>
+              <a
+                href={INSTAGRAM_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sm-btn-primary"
+              >
+                Watch more on Instagram (26.8K) →
+              </a>
             </div>
 
-            <div className="sm-gallery-grid">
-              {galleryVideos.map((item) => (
-                <article className="sm-gallery-card" key={item.src}>
-                  <div className="sm-gallery-media">
+            <div className="sm-section-top">
+              <div>
+                <p className="sm-kicker">
+                  <span className="sm-kicker-line" />
+                  Choreography &amp; Reels
+                </p>
+                <h1 className="sm-section-title">Watch SM Dance Academy Perform</h1>
+                <p className="sm-section-sub">
+                  Play any performance video directly or expand it to full screen.
+                </p>
+              </div>
+            </div>
+
+            <div className="sm-videos-grid">
+              {galleryVideos.map((vid) => (
+                <div key={vid.src} className="sm-video-card">
+                  <div className="sm-video-frame">
                     <video
-                      src={item.src}
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
+                      src={vid.src}
                       controls
+                      playsInline
                       preload="metadata"
                     />
-                  </div>
-                  <div className="sm-gallery-caption">
-                    <div>
-                      <strong>{item.title}</strong>
-                      <span>{item.subtitle}</span>
-                    </div>
                     <button
                       type="button"
-                      className="sm-zoom-btn"
-                      onClick={() => setLightboxItem(item)}
+                      className="sm-video-expand"
+                      onClick={() => setLightboxItem(vid)}
                     >
-                      Expand ↗
+                      Expand
                     </button>
                   </div>
-                </article>
+                  <span className="sm-video-title">{vid.title}</span>
+                  <span style={{ fontSize: "0.8rem", color: "var(--ink-muted)" }}>
+                    {vid.subtitle}
+                  </span>
+                </div>
               ))}
             </div>
           </div>
-        </section>
-      </main>
+        </main>
+      )}
+
+      {/* ==================== PAGE 7: BRANCH & LOCATION ==================== */}
+      {activePage === "branch" && (
+        <main className="sm-subpage">
+          <div className="sm-container" style={{ maxWidth: "880px" }}>
+            <div className="sm-back-bar">
+              <button
+                type="button"
+                className="sm-btn-outline"
+                onClick={() => navigateTo("home")}
+              >
+                ← Back to Home
+              </button>
+              <button
+                type="button"
+                className="sm-btn-primary"
+                onClick={() => navigateTo("demo")}
+              >
+                Book a free demo class
+              </button>
+            </div>
+
+            <div className="sm-section-top">
+              <div>
+                <p className="sm-kicker">
+                  <span className="sm-kicker-line" />
+                  Visit Our Studio
+                </p>
+                <h1 className="sm-section-title">Cuffe Parade Branch, Mumbai</h1>
+              </div>
+            </div>
+
+            <div className="sm-fee-category">
+              <div className="sm-fee-header">
+                <h3>SM Dance Academy — Main Studio</h3>
+                <span className="sm-fee-badge">Fully Air Conditioned Studio</span>
+              </div>
+
+              <p
+                style={{
+                  fontSize: "1.05rem",
+                  lineHeight: 1.65,
+                  color: "var(--navy)",
+                  margin: "0 0 1.5rem",
+                }}
+              >
+                <strong>Address:</strong> {STUDIO_ADDRESS}
+              </p>
+
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                  gap: "1rem",
+                  marginBottom: "1.75rem",
+                }}
+              >
+                <div className="sm-fee-item">
+                  <strong>Regular Batch Days</strong>
+                  <span>Monday, Wednesday, Friday (12 sessions/month · 1 hr/session)</span>
+                </div>
+                <div className="sm-fee-item">
+                  <strong>Weekend Batches</strong>
+                  <span>Saturday &amp; Sunday Special Private Batches</span>
+                </div>
+                <div className="sm-fee-item">
+                  <strong>Direct Contact</strong>
+                  <span>{PHONE_DISPLAY}</span>
+                </div>
+              </div>
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.9rem" }}>
+                <a
+                  href={DIRECTIONS_LINK}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sm-btn-primary"
+                >
+                  Open in Google Maps →
+                </a>
+                <a href={PHONE_LINK} className="sm-btn-outline">
+                  Call {PHONE_DISPLAY}
+                </a>
+                <a
+                  href={WHATSAPP_BASE}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sm-btn-outline"
+                >
+                  WhatsApp Studio
+                </a>
+              </div>
+            </div>
+          </div>
+        </main>
+      )}
 
       {/* Footer */}
       <footer className="sm-footer">
-        <div className="sm-shell sm-footer-inner">
+        <div className="sm-container sm-footer-inner">
           <div>
             <strong
               style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "1.45rem",
-                letterSpacing: "0.06em",
+                fontFamily: "var(--font-serif)",
+                fontSize: "1.25rem",
+                color: "#fff",
                 display: "block",
               }}
             >
-              SM DANCE ACADEMY
+              SM Dance Academy
             </strong>
-            <span style={{ fontSize: "0.82rem", color: "var(--ink-light-muted)" }}>
-              Trial Classes · Studio Space · Choreography
+            <span style={{ fontSize: "0.82rem" }}>
+              {STUDIO_ADDRESS}
             </span>
           </div>
-          <UniversalLinks />
+
+          <div className="sm-footer-links">
+            <button type="button" onClick={replayCurtain}>
+              Replay Curtain Intro
+            </button>
+            <button type="button" onClick={() => navigateTo("fees")}>
+              Classes &amp; Fees
+            </button>
+            <button type="button" onClick={() => navigateTo("rental")}>
+              Studio Rental
+            </button>
+            <a href={PHONE_LINK}>Call</a>
+            <a href={WHATSAPP_BASE} target="_blank" rel="noopener noreferrer">
+              WhatsApp
+            </a>
+            <a href={DIRECTIONS_LINK} target="_blank" rel="noopener noreferrer">
+              Directions
+            </a>
+            <a href={INSTAGRAM_LINK} target="_blank" rel="noopener noreferrer">
+              Instagram (26.8K)
+            </a>
+          </div>
         </div>
       </footer>
 
-      {/* Bottom-Right Floating Action Icon Stack: Call, WhatsApp, Instagram */}
-      <div className="sm-fab-stack" aria-label="Quick Contact Actions">
+      {/* Floating Quick Action Buttons */}
+      <div className="sm-fab-wrap" aria-label="Quick contact">
         <a
-          className="sm-fab sm-fab-call"
           href={PHONE_LINK}
-          aria-label="Call SM DANCE ACADEMY"
-          title="Call 09769892490"
+          className="sm-fab"
+          style={{ background: "var(--navy)", color: "var(--gold-light)" }}
+          aria-label="Call SM Dance Academy"
+          title="Call"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-          </svg>
+          ☎
         </a>
-
         <a
-          className="sm-fab sm-fab-wa"
           href={WHATSAPP_BASE}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Chat on WhatsApp"
+          className="sm-fab"
+          style={{ background: "#25D366" }}
+          aria-label="WhatsApp SM Dance Academy"
           title="WhatsApp"
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.59 5.95L0 24l6.33-1.66a11.87 11.87 0 0 0 5.73 1.46h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.46-8.41zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.85 9.85 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.46-4.44 9.88-9.89 9.88zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z" />
-          </svg>
+          💬
         </a>
-
         <a
-          className="sm-fab sm-fab-ig"
           href={INSTAGRAM_LINK}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Follow on Instagram"
+          className="sm-fab"
+          style={{
+            background:
+              "radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285AEB 90%)",
+          }}
+          aria-label="Instagram SM Dance Academy"
           title="Instagram"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-          </svg>
+          ◎
         </a>
       </div>
 
-      {/* Lightbox Modal */}
+      {/* Fullscreen Media Lightbox */}
       {lightboxItem && (
         <div
           className="sm-lightbox"
-          role="presentation"
-          onClick={() => setLightboxItem(null)}
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setLightboxItem(null);
+          }}
         >
-          <div
-            className="sm-lightbox-box"
-            role="dialog"
-            aria-modal="true"
-            aria-label={lightboxItem.title}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="sm-lightbox-top">
-              <strong style={{ fontSize: "0.95rem" }}>{lightboxItem.title}</strong>
+          <div className="sm-lightbox-card">
+            <div className="sm-lightbox-head">
+              <div>
+                <strong>{lightboxItem.title}</strong>
+                <span
+                  style={{
+                    display: "block",
+                    fontSize: "0.78rem",
+                    color: "rgba(255,255,255,0.72)",
+                  }}
+                >
+                  {lightboxItem.subtitle}
+                </span>
+              </div>
               <button
                 type="button"
-                className="sm-zoom-btn"
                 onClick={() => setLightboxItem(null)}
+                style={{
+                  background: "rgba(255,255,255,0.12)",
+                  border: "none",
+                  color: "#fff",
+                  borderRadius: "999px",
+                  padding: "0.4rem 0.85rem",
+                  cursor: "pointer",
+                }}
               >
-                Close ×
+                Close ✕
               </button>
             </div>
+
             {lightboxItem.type === "video" ? (
               <video
-                className="sm-lightbox-media"
                 src={lightboxItem.src}
-                autoPlay
                 controls
+                autoPlay
                 playsInline
+                className="sm-lightbox-media"
               />
             ) : (
               <img
-                className="sm-lightbox-media"
                 src={lightboxItem.src}
                 alt={lightboxItem.title}
+                className="sm-lightbox-media"
               />
             )}
           </div>
