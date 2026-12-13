@@ -149,6 +149,30 @@ const galleryVideos: MediaItem[] = [
     title: "Studio Choreography Reel II",
     subtitle: "Energy & Precision in Motion",
   },
+  {
+    type: "video",
+    src: "/vid-3.mp4",
+    title: "Studio Choreography Reel III",
+    subtitle: "Synchronization & Groove",
+  },
+  {
+    type: "video",
+    src: "/vid-4.mp4",
+    title: "Studio Choreography Reel IV",
+    subtitle: "Floorwork & Dynamics",
+  },
+  {
+    type: "video",
+    src: "/vid-5.mp4",
+    title: "Studio Choreography Reel V",
+    subtitle: "Crew Energy & Musicality",
+  },
+  {
+    type: "video",
+    src: "/vid-6.mp4",
+    title: "Studio Choreography Reel VI",
+    subtitle: "SM DANCE ACADEMY Showcase",
+  },
 ];
 
 export const Route = createFileRoute("/")({
@@ -993,7 +1017,7 @@ function SmDanceAcademyPage() {
           color: var(--ink-muted);
         }
 
-        /* Gallery Section — Choreography Videos */
+        /* Gallery Section — All 6 Choreography Videos */
         .sm-gallery-section {
           background: var(--bg-obsidian);
           color: var(--ink-light);
@@ -1006,8 +1030,8 @@ function SmDanceAcademyPage() {
 
         .sm-gallery-grid {
           display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 1.75rem;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 1.5rem;
         }
 
         .sm-gallery-card {
@@ -1174,7 +1198,8 @@ function SmDanceAcademyPage() {
             grid-template-columns: 1fr;
           }
 
-          .sm-ach-grid {
+          .sm-ach-grid,
+          .sm-gallery-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
           }
         }
@@ -1670,14 +1695,14 @@ function SmDanceAcademyPage() {
           </div>
         </section>
 
-        {/* 6. Gallery — Choreography Reels in Motion */}
+        {/* 6. Gallery — All 6 Choreography Videos */}
         <section className="sm-gallery-section" id="gallery">
           <div className="sm-shell">
             <div className="sm-section-header">
               <p className="sm-eyebrow">In Motion</p>
               <h2>Academy Video Gallery</h2>
               <p>
-                Watch our choreography reels in action straight from SM DANCE ACADEMY.
+                Watch all six choreography reels in action straight from SM DANCE ACADEMY.
               </p>
             </div>
 
