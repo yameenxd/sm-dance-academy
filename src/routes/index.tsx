@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 const PHONE_LINK = "tel:+919769892490";
 const WHATSAPP_BASE = "https://wa.me/919769892490";
@@ -10,22 +10,18 @@ function buildWhatsAppUrl(message: string): string {
   return `${WHATSAPP_BASE}?text=${encodeURIComponent(message)}`;
 }
 
-type GalleryFilter = "All" | "Videos" | "Studio & Moments";
-
 type MediaItem =
   | {
       type: "video";
       src: string;
       title: string;
       subtitle: string;
-      category: "Videos";
     }
   | {
       type: "image";
       src: string;
       title: string;
       subtitle: string;
-      category: "Studio & Moments";
     };
 
 const ambienceSlides = [
@@ -53,57 +49,105 @@ const ambienceSlides = [
     title: "Built for Rhythm & Precision",
     caption: "Thoughtfully designed interiors supporting intensive workshops, solo practice, and group choreography.",
   },
+  {
+    src: "/ambience-5.png",
+    tag: "05 · ACOUSTICS & FLOW",
+    title: "High-Energy Rehearsal Zone",
+    caption: "Balanced sound distribution and unobstructed sightlines across the entire dance floor.",
+  },
+  {
+    src: "/ambience-6.png",
+    tag: "06 · TRAINING FLOOR",
+    title: "Designed for Every Movement Style",
+    caption: "From foundation drills to full-crew routines, crafted for comfort and durability.",
+  },
+  {
+    src: "/ambience-7.png",
+    tag: "07 · PRODUCTION READY",
+    title: "Camera-Ready Studio Backdrop",
+    caption: "Clean architectural lines and atmospheric lighting tailored for dance reels and shoots.",
+  },
+  {
+    src: "/ambience-8.png",
+    tag: "08 · CREATIVE SPACE",
+    title: "Focused Practice Environment",
+    caption: "A distraction-free sanctuary where choreography and musicality take center stage.",
+  },
+  {
+    src: "/ambience-9.png",
+    tag: "09 · ACADEMY INTERIOR",
+    title: "Spacious Formation Geometry",
+    caption: "Generous floor width accommodating large batch sessions and synchronized group sets.",
+  },
+  {
+    src: "/ambience-10.png",
+    tag: "10 · STUDIO VIBE",
+    title: "Warm Editorial Aesthetics",
+    caption: "Modern finishes paired with the raw energy of daily dance training.",
+  },
+  {
+    src: "/ambience-11.png",
+    tag: "11 · SM DANCE ACADEMY",
+    title: "Where Passion Meets Discipline",
+    caption: "Every corner of the studio is built to elevate your craft from day one.",
+  },
 ];
 
-const galleryItems: MediaItem[] = [
+const achievementItems = [
+  {
+    src: "/ach-1.png",
+    title: "Championship Honour I",
+    subtitle: "SM DANCE ACADEMY Milestone",
+  },
+  {
+    src: "/ach-2.png",
+    title: "Stage Excellence Award",
+    subtitle: "Performance Recognition",
+  },
+  {
+    src: "/ach-3.png",
+    title: "Crew Showcase Victory",
+    subtitle: "Team Choreography",
+  },
+  {
+    src: "/ach-4.png",
+    title: "Regional Dance Honours",
+    subtitle: "Academy Pride",
+  },
+  {
+    src: "/ach-5.png",
+    title: "Spotlight Performance",
+    subtitle: "Live Stage Milestone",
+  },
+  {
+    src: "/ach-6.png",
+    title: "Academy Trophy Collection",
+    subtitle: "Competitive Distinction",
+  },
+  {
+    src: "/ach-7.png",
+    title: "Dancer & Mentor Recognition",
+    subtitle: "Artistic Achievement",
+  },
+  {
+    src: "/ach-8.png",
+    title: "Grand Showcase Finale",
+    subtitle: "SM DANCE ACADEMY Legacy",
+  },
+];
+
+const galleryVideos: MediaItem[] = [
   {
     type: "video",
     src: "/vid-1.mp4",
     title: "Studio Choreography Reel I",
     subtitle: "Performance & Rhythm Showcase",
-    category: "Videos",
   },
   {
     type: "video",
     src: "/vid-2.mp4",
     title: "Studio Choreography Reel II",
     subtitle: "Energy & Precision in Motion",
-    category: "Videos",
-  },
-  {
-    type: "image",
-    src: "/ambience-1.png",
-    title: "Main Mirrored Floor",
-    subtitle: "Studio Ambience",
-    category: "Studio & Moments",
-  },
-  {
-    type: "image",
-    src: "/ach-1.png",
-    title: "Academy Milestones & Honours",
-    subtitle: "Achievements",
-    category: "Studio & Moments",
-  },
-  {
-    type: "image",
-    src: "/ambience-2.png",
-    title: "Stage & Rehearsal Lighting",
-    subtitle: "Studio Ambience",
-    category: "Studio & Moments",
-  },
-  {
-    type: "image",
-    src: "/ambience-3.png",
-    title: "Training Floor Atmosphere",
-    subtitle: "Studio Ambience",
-    category: "Studio & Moments",
-  },
-  {
-    type: "image",
-    src: "/ambience-4.png",
-    title: "SM Dance Academy Floor",
-    subtitle: "Studio Ambience",
-    category: "Studio & Moments",
   },
 ];
 
@@ -148,49 +192,10 @@ function SmDanceAcademyPage() {
   const [trialLink, setTrialLink] = useState<string | null>(null);
   const [studioLink, setStudioLink] = useState<string | null>(null);
   const [studioMuted, setStudioMuted] = useState(true);
-  const [galleryFilter, setGalleryFilter] = useState<GalleryFilter>("All");
   const [lightboxItem, setLightboxItem] = useState<MediaItem | null>(null);
 
   const studioVideoRef = useRef<HTMLVideoElement | null>(null);
   const ambienceTrackRef = useRef<HTMLDivElement | null>(null);
-  const [ambiencePaused, setAmbiencePaused] = useState(false);
-
-  // Smooth continuous auto-glide for Ambience gallery
-  useEffect(() => {
-    const track = ambienceTrackRef.current;
-    if (!track) return;
-
-    let animationFrameId: number;
-    let lastTime = performance.now();
-    const speedPxPerSec = 42;
-
-    const step = (now: number) => {
-      const dt = (now - lastTime) / 1000;
-      lastTime = now;
-
-      if (!ambiencePaused && track.scrollWidth > track.clientWidth) {
-        track.scrollLeft += speedPxPerSec * dt;
-        const halfWidth = track.scrollWidth / 2;
-        if (track.scrollLeft >= halfWidth) {
-          track.scrollLeft -= halfWidth;
-        }
-      }
-      animationFrameId = requestAnimationFrame(step);
-    };
-
-    animationFrameId = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(animationFrameId);
-  }, [ambiencePaused]);
-
-  // Escape key closes lightbox
-  useEffect(() => {
-    if (!lightboxItem) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightboxItem(null);
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [lightboxItem]);
 
   function toggleStudioMute() {
     const next = !studioMuted;
@@ -203,7 +208,7 @@ function SmDanceAcademyPage() {
   function scrollAmbience(direction: "prev" | "next") {
     const track = ambienceTrackRef.current;
     if (!track) return;
-    const delta = direction === "next" ? 360 : -360;
+    const delta = direction === "next" ? 380 : -380;
     track.scrollBy({ left: delta, behavior: "smooth" });
   }
 
@@ -254,13 +259,6 @@ function SmDanceAcademyPage() {
     setStudioLink(url);
     window.open(url, "_blank", "noopener,noreferrer");
   }
-
-  const filteredGallery =
-    galleryFilter === "All"
-      ? galleryItems
-      : galleryItems.filter((item) => item.category === galleryFilter);
-
-  const loopedAmbience = [...ambienceSlides, ...ambienceSlides];
 
   return (
     <div className="sm-app">
@@ -790,7 +788,7 @@ function SmDanceAcademyPage() {
           color: var(--accent-gold);
         }
 
-        /* Ambience Continuous Carousel */
+        /* Ambience Carousel — 11 Unique Photos, Zero Repetition */
         .sm-ambience-section {
           background: var(--bg-warm);
           padding: 5.5rem 0;
@@ -836,6 +834,7 @@ function SmDanceAcademyPage() {
           display: flex;
           gap: 1.5rem;
           overflow-x: auto;
+          scroll-snap-type: x mandatory;
           scrollbar-width: none;
           padding-left: max(1.25rem, calc((100vw - 1240px) / 2));
           padding-right: 1.25rem;
@@ -846,7 +845,8 @@ function SmDanceAcademyPage() {
         }
 
         .sm-ambience-card {
-          flex: 0 0 clamp(290px, 32vw, 410px);
+          flex: 0 0 clamp(290px, 32vw, 400px);
+          scroll-snap-align: start;
           background: #fff;
           border: 1px solid var(--border-light);
           border-radius: 6px;
@@ -858,6 +858,7 @@ function SmDanceAcademyPage() {
           width: 100%;
           overflow: hidden;
           background: #1a1918;
+          cursor: pointer;
         }
 
         .sm-ambience-card-img img {
@@ -898,61 +899,101 @@ function SmDanceAcademyPage() {
           color: var(--ink-muted);
         }
 
-        /* Achievements Section */
-        .sm-ach-grid {
+        /* Achievements Section — 8 Unique Photos */
+        .sm-ach-header-split {
           display: grid;
-          grid-template-columns: 1.05fr 1fr;
-          gap: 3rem;
-          align-items: center;
+          grid-template-columns: 1fr 1.1fr;
+          gap: 2.5rem;
+          align-items: end;
+          margin-bottom: 3rem;
         }
 
-        .sm-ach-media {
-          position: relative;
-          border-radius: 6px;
-          overflow: hidden;
-          border: 1px solid var(--border-light);
-          background: #fff;
-          cursor: pointer;
-          padding: 0;
-          display: block;
-          width: 100%;
-        }
-
-        .sm-ach-media img {
-          width: 100%;
-          aspect-ratio: 4 / 5;
-          object-fit: cover;
-          display: block;
-        }
-
-        .sm-ach-list {
+        .sm-ach-pillars {
           display: grid;
-          gap: 1.25rem;
-          margin-top: 2rem;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 1rem;
         }
 
-        .sm-ach-item {
-          padding: 1.15rem 1.35rem;
+        .sm-ach-pillar {
+          padding: 1rem 1.15rem;
           background: #fff;
           border: 1px solid var(--border-light);
           border-left: 3px solid var(--accent-gold);
           border-radius: 4px;
         }
 
-        .sm-ach-item h3 {
+        .sm-ach-pillar strong {
+          display: block;
           font-family: var(--font-display);
-          font-size: 1.35rem;
-          margin: 0 0 0.3rem;
+          font-size: 1.2rem;
+          margin-bottom: 0.25rem;
         }
 
-        .sm-ach-item p {
-          margin: 0;
-          font-size: 0.9rem;
+        .sm-ach-pillar span {
+          font-size: 0.82rem;
           color: var(--ink-muted);
-          line-height: 1.55;
+          line-height: 1.45;
+          display: block;
         }
 
-        /* Gallery Section */
+        .sm-ach-grid {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 1.25rem;
+        }
+
+        .sm-ach-card {
+          background: #fff;
+          border: 1px solid var(--border-light);
+          border-radius: 6px;
+          overflow: hidden;
+          padding: 0;
+          text-align: left;
+          cursor: pointer;
+          transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .sm-ach-card:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 14px 30px rgba(17, 17, 17, 0.08);
+        }
+
+        .sm-ach-card-img {
+          aspect-ratio: 4 / 5;
+          width: 100%;
+          overflow: hidden;
+          background: #1a1918;
+        }
+
+        .sm-ach-card-img img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+          transition: transform 0.45s ease;
+        }
+
+        .sm-ach-card:hover .sm-ach-card-img img {
+          transform: scale(1.04);
+        }
+
+        .sm-ach-card-body {
+          padding: 0.9rem 1rem;
+        }
+
+        .sm-ach-card-body strong {
+          display: block;
+          font-size: 0.92rem;
+          color: var(--ink-dark);
+          margin-bottom: 0.18rem;
+        }
+
+        .sm-ach-card-body span {
+          font-size: 0.76rem;
+          color: var(--ink-muted);
+        }
+
+        /* Gallery Section — Choreography Videos */
         .sm-gallery-section {
           background: var(--bg-obsidian);
           color: var(--ink-light);
@@ -963,36 +1004,10 @@ function SmDanceAcademyPage() {
           color: var(--ink-light-muted);
         }
 
-        .sm-filter-bar {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 0.6rem;
-          margin-bottom: 2.25rem;
-        }
-
-        .sm-filter-btn {
-          padding: 0.55rem 1.15rem;
-          border-radius: 999px;
-          border: 1px solid var(--border-dark);
-          background: transparent;
-          color: var(--ink-light-muted);
-          font-size: 0.82rem;
-          font-weight: 600;
-          cursor: pointer;
-          transition: all 0.2s ease;
-        }
-
-        .sm-filter-btn.is-active,
-        .sm-filter-btn:hover {
-          background: var(--accent-gold);
-          border-color: var(--accent-gold);
-          color: #111;
-        }
-
         .sm-gallery-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-          gap: 1.5rem;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 1.75rem;
         }
 
         .sm-gallery-card {
@@ -1012,8 +1027,7 @@ function SmDanceAcademyPage() {
           overflow: hidden;
         }
 
-        .sm-gallery-media video,
-        .sm-gallery-media img {
+        .sm-gallery-media video {
           width: 100%;
           height: 100%;
           object-fit: cover;
@@ -1155,10 +1169,19 @@ function SmDanceAcademyPage() {
           background: #000;
         }
 
+        @media (max-width: 980px) {
+          .sm-ach-header-split {
+            grid-template-columns: 1fr;
+          }
+
+          .sm-ach-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+        }
+
         @media (max-width: 920px) {
           .sm-trial-grid,
-          .sm-studio-split,
-          .sm-ach-grid {
+          .sm-studio-split {
             grid-template-columns: 1fr;
           }
 
@@ -1198,7 +1221,9 @@ function SmDanceAcademyPage() {
             display: none;
           }
 
-          .sm-form-grid {
+          .sm-form-grid,
+          .sm-ach-pillars,
+          .sm-gallery-grid {
             grid-template-columns: 1fr;
           }
 
@@ -1520,15 +1545,15 @@ function SmDanceAcademyPage() {
           </div>
         </section>
 
-        {/* 4. Ambience */}
+        {/* 4. Ambience — All 11 Unique Studio Photos */}
         <section className="sm-ambience-section" id="ambience">
           <div className="sm-shell sm-ambience-top">
             <div className="sm-section-header" style={{ marginBottom: 0 }}>
               <p className="sm-eyebrow">Inside the Academy</p>
               <h2>Studio Ambience</h2>
               <p>
-                Designed to inspire confidence and focus—explore the floors, mirrors, and
-                atmosphere where every routine comes to life.
+                Designed to inspire confidence and focus—explore all eleven views of our floors,
+                mirrors, lighting, and atmosphere.
               </p>
             </div>
 
@@ -1552,17 +1577,20 @@ function SmDanceAcademyPage() {
             </div>
           </div>
 
-          <div
-            ref={ambienceTrackRef}
-            className="sm-ambience-track"
-            onMouseEnter={() => setAmbiencePaused(true)}
-            onMouseLeave={() => setAmbiencePaused(false)}
-            onTouchStart={() => setAmbiencePaused(true)}
-            onTouchEnd={() => setAmbiencePaused(false)}
-          >
-            {loopedAmbience.map((item, idx) => (
-              <article className="sm-ambience-card" key={`${item.src}-${idx}`}>
-                <div className="sm-ambience-card-img">
+          <div ref={ambienceTrackRef} className="sm-ambience-track">
+            {ambienceSlides.map((item) => (
+              <article className="sm-ambience-card" key={item.src}>
+                <div
+                  className="sm-ambience-card-img"
+                  onClick={() =>
+                    setLightboxItem({
+                      type: "image",
+                      src: item.src,
+                      title: item.title,
+                      subtitle: item.tag,
+                    })
+                  }
+                >
                   <img src={item.src} alt={item.title} loading="lazy" />
                 </div>
                 <div className="sm-ambience-card-body">
@@ -1575,113 +1603,97 @@ function SmDanceAcademyPage() {
           </div>
         </section>
 
-        {/* 5. Achievements */}
+        {/* 5. Achievements — All 8 Unique Achievement Photos */}
         <section className="sm-section" id="achievements">
-          <div className="sm-shell sm-ach-grid">
-            <button
-              type="button"
-              className="sm-ach-media"
-              onClick={() =>
-                setLightboxItem({
-                  type: "image",
-                  src: "/ach-1.png",
-                  title: "SM DANCE ACADEMY Achievements",
-                  subtitle: "Milestones & Recognition",
-                  category: "Studio & Moments",
-                })
-              }
-              aria-label="Zoom achievement showcase"
-            >
-              <img src="/ach-1.png" alt="SM DANCE ACADEMY trophy and milestone achievement" />
-            </button>
+          <div className="sm-shell">
+            <div className="sm-ach-header-split">
+              <div>
+                <p className="sm-eyebrow">Pride on Every Stage</p>
+                <h2
+                  style={{
+                    fontFamily: "var(--font-display)",
+                    fontSize: "clamp(2.2rem, 4vw, 3.2rem)",
+                    lineHeight: 1.08,
+                    margin: "0 0 0.9rem",
+                  }}
+                >
+                  Achievements &amp; Milestones
+                </h2>
+                <p style={{ color: "var(--ink-muted)", lineHeight: 1.65, margin: 0 }}>
+                  Every trophy and stage appearance reflects months of discipline, teamwork, and
+                  artistic growth from our dancers and mentors. Tap any frame to inspect up close.
+                </p>
+              </div>
 
-            <div>
-              <p className="sm-eyebrow">Pride on Every Stage</p>
-              <h2
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontSize: "clamp(2.2rem, 4vw, 3.2rem)",
-                  lineHeight: 1.08,
-                  margin: "0 0 0.9rem",
-                }}
-              >
-                Achievements &amp; Milestones
-              </h2>
-              <p style={{ color: "var(--ink-muted)", lineHeight: 1.65, margin: 0 }}>
-                Every trophy and stage appearance reflects months of discipline, teamwork, and
-                artistic growth from our dancers and mentors.
-              </p>
-
-              <div className="sm-ach-list">
-                <div className="sm-ach-item">
-                  <h3>Championship Stage Performances</h3>
-                  <p>
-                    Representing SM DANCE ACADEMY with standout choreography, synchronization, and
-                    stage presence across inter-academy and regional showcases.
-                  </p>
+              <div className="sm-ach-pillars">
+                <div className="sm-ach-pillar">
+                  <strong>Championships</strong>
+                  <span>Standout choreography &amp; synchronization on regional stages.</span>
                 </div>
-                <div className="sm-ach-item">
-                  <h3>Student Growth &amp; Showcases</h3>
-                  <p>
-                    Guiding dancers from their very first trial class to confident live stage
-                    performances and video productions.
-                  </p>
+                <div className="sm-ach-pillar">
+                  <strong>Student Growth</strong>
+                  <span>From first trial class to confident live stage performances.</span>
                 </div>
-                <div className="sm-ach-item">
-                  <h3>Community &amp; Creative Excellence</h3>
-                  <p>
-                    Building a vibrant dance culture rooted in consistency, musicality, and
-                    mutual respect.
-                  </p>
+                <div className="sm-ach-pillar">
+                  <strong>Dance Culture</strong>
+                  <span>Rooted in musicality, consistency, and creative excellence.</span>
                 </div>
               </div>
+            </div>
+
+            <div className="sm-ach-grid">
+              {achievementItems.map((ach) => (
+                <button
+                  key={ach.src}
+                  type="button"
+                  className="sm-ach-card"
+                  onClick={() =>
+                    setLightboxItem({
+                      type: "image",
+                      src: ach.src,
+                      title: ach.title,
+                      subtitle: ach.subtitle,
+                    })
+                  }
+                  aria-label={`View ${ach.title}`}
+                >
+                  <div className="sm-ach-card-img">
+                    <img src={ach.src} alt={ach.title} loading="lazy" />
+                  </div>
+                  <div className="sm-ach-card-body">
+                    <strong>{ach.title}</strong>
+                    <span>{ach.subtitle}</span>
+                  </div>
+                </button>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* 6. Gallery */}
+        {/* 6. Gallery — Choreography Reels in Motion */}
         <section className="sm-gallery-section" id="gallery">
           <div className="sm-shell">
             <div className="sm-section-header">
-              <p className="sm-eyebrow">In Motion &amp; Stillness</p>
-              <h2>Academy Gallery</h2>
+              <p className="sm-eyebrow">In Motion</p>
+              <h2>Academy Video Gallery</h2>
               <p>
-                Watch our choreography reels in action and browse captured moments from inside SM
-                DANCE ACADEMY.
+                Watch our choreography reels in action straight from SM DANCE ACADEMY.
               </p>
             </div>
 
-            <div className="sm-filter-bar" role="group" aria-label="Filter gallery">
-              {(["All", "Videos", "Studio & Moments"] as GalleryFilter[]).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  className={`sm-filter-btn ${galleryFilter === tab ? "is-active" : ""}`}
-                  aria-pressed={galleryFilter === tab}
-                  onClick={() => setGalleryFilter(tab)}
-                >
-                  {tab}
-                </button>
-              ))}
-            </div>
-
             <div className="sm-gallery-grid">
-              {filteredGallery.map((item) => (
+              {galleryVideos.map((item) => (
                 <article className="sm-gallery-card" key={item.src}>
                   <div className="sm-gallery-media">
-                    {item.type === "video" ? (
-                      <video
-                        src={item.src}
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        controls
-                        preload="metadata"
-                      />
-                    ) : (
-                      <img src={item.src} alt={item.title} loading="lazy" />
-                    )}
+                    <video
+                      src={item.src}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      controls
+                      preload="metadata"
+                    />
                   </div>
                   <div className="sm-gallery-caption">
                     <div>
@@ -1725,7 +1737,7 @@ function SmDanceAcademyPage() {
         </div>
       </footer>
 
-      {/* Bottom-Right Floating Icon Stack: Call, WhatsApp, Instagram */}
+      {/* Bottom-Right Floating Action Icon Stack: Call, WhatsApp, Instagram */}
       <div className="sm-fab-stack" aria-label="Quick Contact Actions">
         <a
           className="sm-fab sm-fab-call"
