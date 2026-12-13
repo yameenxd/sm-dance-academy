@@ -90,6 +90,16 @@ const studioRentalPackages = [
   },
 ];
 
+const tickerStyles = [
+  "Kids Dance",
+  "Adult Choreography",
+  "Ladies Dance",
+  "Ladies Zumba",
+  "Private Coaching",
+  "Weekend Batches",
+  "Studio Rental",
+];
+
 const ambienceSlides = [
   {
     src: "/ambience-1.png",
@@ -275,6 +285,71 @@ const parentReviews = [
   },
 ];
 
+function CardIcon({
+  name,
+}: {
+  name: "clock" | "spark" | "pin" | "phone" | "play" | "trophy" | "star";
+}) {
+  switch (name) {
+    case "clock":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <polyline points="12 7 12 12 15.5 14" />
+        </svg>
+      );
+    case "spark":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="12" y1="3" x2="12" y2="7" />
+          <line x1="12" y1="17" x2="12" y2="21" />
+          <line x1="3" y1="12" x2="7" y2="12" />
+          <line x1="17" y1="12" x2="21" y2="12" />
+          <line x1="5.6" y1="5.6" x2="8.5" y2="8.5" />
+          <line x1="15.5" y1="15.5" x2="18.4" y2="18.4" />
+          <line x1="18.4" y1="5.6" x2="15.5" y2="8.5" />
+          <line x1="8.5" y1="15.5" x2="5.6" y2="18.4" />
+        </svg>
+      );
+    case "pin":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z" />
+          <circle cx="12" cy="10" r="2.4" />
+        </svg>
+      );
+    case "phone":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.8.7a2 2 0 0 1 1.8 2.1z" />
+        </svg>
+      );
+    case "play":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="3" />
+          <polygon points="10 8.5 16 12 10 15.5 10 8.5" />
+        </svg>
+      );
+    case "trophy":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 4h12v5a6 6 0 0 1-12 0V4z" />
+          <path d="M6 6H3v2a3 3 0 0 0 3 3" />
+          <path d="M18 6h3v2a3 3 0 0 1-3 3" />
+          <line x1="12" y1="15" x2="12" y2="19" />
+          <line x1="8" y1="19" x2="16" y2="19" />
+        </svg>
+      );
+    case "star":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="12 3 14.8 8.8 21 9.7 16.5 14.1 17.6 20.3 12 17.3 6.4 20.3 7.5 14.1 3 9.7 9.2 8.8 12 3" />
+        </svg>
+      );
+  }
+}
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -449,6 +524,7 @@ function SmDanceAcademyPage() {
           background: var(--bg-cream);
           color: var(--ink);
           -webkit-font-smoothing: antialiased;
+          overflow-x: hidden;
         }
 
         .sm-container {
@@ -983,53 +1059,90 @@ function SmDanceAcademyPage() {
         }
 
         .sm-action-icon {
-          width: 46px;
-          height: 46px;
-          border-radius: 12px;
+          width: 48px;
+          height: 48px;
+          border-radius: 13px;
           background: var(--navy);
           color: var(--gold-light);
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          font-size: 1.15rem;
+          flex-shrink: 0;
         }
 
-        .sm-action-card strong {
+        .sm-action-icon svg {
+          width: 21px;
+          height: 21px;
+          stroke: currentColor;
+          fill: none;
+          stroke-width: 1.85;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+
+        .sm-action-copy strong {
           display: block;
           font-size: 1.05rem;
           color: var(--navy);
           margin-bottom: 0.25rem;
         }
 
-        .sm-action-card span {
+        .sm-action-copy span {
           display: block;
           font-size: 0.85rem;
           color: var(--ink-muted);
         }
 
-        /* Ticker Ribbon */
+        /* Tilted Continuous Marquee Ribbon */
+        .sm-ticker-wrap {
+          padding: 1.25rem 0;
+          overflow: hidden;
+        }
+
         .sm-ticker {
           background: var(--navy);
           color: #fff;
-          padding: 0.9rem 0;
+          padding: 1rem 0;
           overflow: hidden;
-          border-block: 1px solid rgba(197, 155, 39, 0.28);
+          border-block: 1px solid rgba(197, 155, 39, 0.32);
+          transform: rotate(-1.35deg) scale(1.02);
+          box-shadow: 0 14px 30px rgba(20, 33, 61, 0.12);
         }
 
-        .sm-ticker-inner {
+        .sm-ticker-track {
           display: flex;
-          flex-wrap: wrap;
+          width: max-content;
+          animation: smMarqueeScroll 26s linear infinite;
+        }
+
+        .sm-ticker:hover .sm-ticker-track {
+          animation-play-state: paused;
+        }
+
+        .sm-ticker-group {
+          display: flex;
           align-items: center;
-          justify-content: center;
-          gap: 1.5rem;
+          gap: 2.25rem;
+          padding-right: 2.25rem;
           font-family: var(--font-serif);
           font-style: italic;
-          font-size: 1.1rem;
+          font-size: 1.2rem;
+          white-space: nowrap;
         }
 
         .sm-ticker-dot {
           color: var(--gold-light);
           font-style: normal;
+          font-size: 0.85rem;
+        }
+
+        @keyframes smMarqueeScroll {
+          0% {
+            transform: translateX(0);
+          }
+          100% {
+            transform: translateX(-50%);
+          }
         }
 
         /* Stats Strip */
@@ -1109,7 +1222,16 @@ function SmDanceAcademyPage() {
           align-items: center;
           justify-content: center;
           flex-shrink: 0;
-          font-size: 1.35rem;
+        }
+
+        .sm-cat-thumb svg {
+          width: 26px;
+          height: 26px;
+          stroke: currentColor;
+          fill: none;
+          stroke-width: 1.85;
+          stroke-linecap: round;
+          stroke-linejoin: round;
         }
 
         .sm-cat-thumb img {
@@ -1915,8 +2037,10 @@ function SmDanceAcademyPage() {
                   className="sm-action-card"
                   onClick={() => navigateTo("fees")}
                 >
-                  <span className="sm-action-icon">◷</span>
-                  <div>
+                  <div className="sm-action-icon">
+                    <CardIcon name="clock" />
+                  </div>
+                  <div className="sm-action-copy">
                     <strong>Timings &amp; fees</strong>
                     <span>
                       Regular Monthly (from ₹1,200), Private &amp; Weekend Batches
@@ -1929,8 +2053,10 @@ function SmDanceAcademyPage() {
                   className="sm-action-card is-highlighted"
                   onClick={() => navigateTo("demo")}
                 >
-                  <span className="sm-action-icon">✦</span>
-                  <div>
+                  <div className="sm-action-icon">
+                    <CardIcon name="spark" />
+                  </div>
+                  <div className="sm-action-copy">
                     <strong>Book a free demo</strong>
                     <span>Experience a class with Maddy Kasare</span>
                   </div>
@@ -1941,16 +2067,20 @@ function SmDanceAcademyPage() {
                   className="sm-action-card"
                   onClick={() => navigateTo("rental")}
                 >
-                  <span className="sm-action-icon">⌂</span>
-                  <div>
+                  <div className="sm-action-icon">
+                    <CardIcon name="pin" />
+                  </div>
+                  <div className="sm-action-copy">
                     <strong>Studio rental</strong>
                     <span>AC studio space from ₹1,500 / hour</span>
                   </div>
                 </button>
 
                 <a className="sm-action-card" href={PHONE_LINK}>
-                  <span className="sm-action-icon">☎</span>
-                  <div>
+                  <div className="sm-action-icon">
+                    <CardIcon name="phone" />
+                  </div>
+                  <div className="sm-action-copy">
                     <strong>Call us</strong>
                     <span>{PHONE_DISPLAY}</span>
                   </div>
@@ -1961,8 +2091,10 @@ function SmDanceAcademyPage() {
                   className="sm-action-card"
                   onClick={() => navigateTo("videos")}
                 >
-                  <span className="sm-action-icon">▶</span>
-                  <div>
+                  <div className="sm-action-icon">
+                    <CardIcon name="play" />
+                  </div>
+                  <div className="sm-action-copy">
                     <strong>Watch performances</strong>
                     <span>Choreography reels &amp; studio videos</span>
                   </div>
@@ -1973,8 +2105,10 @@ function SmDanceAcademyPage() {
                   className="sm-action-card"
                   onClick={() => navigateTo("achievements")}
                 >
-                  <span className="sm-action-icon">🏆</span>
-                  <div>
+                  <div className="sm-action-icon">
+                    <CardIcon name="trophy" />
+                  </div>
+                  <div className="sm-action-copy">
                     <strong>Our achievements</strong>
                     <span>Awards, trophies &amp; studio gallery</span>
                   </div>
@@ -1983,20 +2117,24 @@ function SmDanceAcademyPage() {
             </div>
           </section>
 
-          {/* Styles Ticker Ribbon */}
-          <div className="sm-ticker" aria-hidden="true">
-            <div className="sm-container sm-ticker-inner">
-              <span>Kids Dance</span>
-              <span className="sm-ticker-dot">✦</span>
-              <span>Adult Choreography</span>
-              <span className="sm-ticker-dot">✦</span>
-              <span>Ladies Dance</span>
-              <span className="sm-ticker-dot">✦</span>
-              <span>Ladies Zumba</span>
-              <span className="sm-ticker-dot">✦</span>
-              <span>Private Coaching</span>
-              <span className="sm-ticker-dot">✦</span>
-              <span>Studio Rental</span>
+          {/* Tilted Continuous Scrolling Marquee Ribbon */}
+          <div className="sm-ticker-wrap" aria-hidden="true">
+            <div className="sm-ticker">
+              <div className="sm-ticker-track">
+                {[0, 1].map((loopIndex) => (
+                  <div className="sm-ticker-group" key={loopIndex}>
+                    {tickerStyles.map((styleName) => (
+                      <span
+                        key={`${loopIndex}-${styleName}`}
+                        style={{ display: "inline-flex", alignItems: "center", gap: "2.25rem" }}
+                      >
+                        <span>{styleName}</span>
+                        <span className="sm-ticker-dot">✦</span>
+                      </span>
+                    ))}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -2065,7 +2203,9 @@ function SmDanceAcademyPage() {
                   onClick={() => navigateTo("fees")}
                 >
                   <div className="sm-cat-left">
-                    <div className="sm-cat-thumb">★</div>
+                    <div className="sm-cat-thumb">
+                      <CardIcon name="star" />
+                    </div>
                     <div>
                       <strong>Private &amp; Weekend Batches</strong>
                       <span>1-on-1 from ₹700/hr · Weekend from ₹1,500/mo</span>
@@ -2289,7 +2429,9 @@ function SmDanceAcademyPage() {
 
               <div className="sm-branch-single">
                 <div className="sm-branch-left">
-                  <span className="sm-action-icon">📍</span>
+                  <div className="sm-action-icon">
+                    <CardIcon name="pin" />
+                  </div>
                   <div>
                     <small
                       style={{
