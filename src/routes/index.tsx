@@ -72,6 +72,36 @@ const weekendSpecialBatches = [
   },
 ];
 
+const specialEventChoreography = [
+  {
+    title: "Wedding Choreography",
+    tag: "SANGEET · BRIDAL · FAMILY ACTS",
+    image: "/wedding.png",
+    description:
+      "Custom sangeet medleys, couple entries, bridal solos, and high-energy family performances tailored for every age group.",
+    whatsappMsg:
+      "Hello SM Dance Academy, I would like to enquire about Wedding Choreography.",
+  },
+  {
+    title: "School Annual Choreography",
+    tag: "ANNUAL DAY · INTER-SCHOOL · THEME ACTS",
+    image: "/annual.png",
+    description:
+      "Synchronized group formations, prop choreography, and stage-ready annual day productions for schools and colleges.",
+    whatsappMsg:
+      "Hello SM Dance Academy, I would like to enquire about School Annual Choreography.",
+  },
+  {
+    title: "Corporate Shows Choreography",
+    tag: "ANNUAL GALAS · PRODUCT LAUNCHES · TEAM ACTS",
+    image: "/corporate.png",
+    description:
+      "Dynamic corporate event routines, team flashmobs, and stage shows choreographed for corporate galas and offsites.",
+    whatsappMsg:
+      "Hello SM Dance Academy, I would like to enquire about Corporate Shows Choreography.",
+  },
+];
+
 const studioRentalPackages = [
   {
     duration: "1 Hour",
@@ -95,8 +125,10 @@ const tickerStyles = [
   "Adult Choreography",
   "Ladies Dance",
   "Ladies Zumba",
+  "Wedding Choreography",
+  "School Annual Choreography",
+  "Corporate Shows Choreography",
   "Private Coaching",
-  "Weekend Batches",
   "Studio Rental",
 ];
 
@@ -357,7 +389,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "SM Dance Academy in Cuffe Parade, Mumbai led by Maddy Kasare. Kids Dance, Adult Dance, Ladies Dance & Zumba, Private Batches, and Studio Rental.",
+          "SM Dance Academy in Cuffe Parade, Mumbai led by Maddy Kasare. Kids Dance, Adult Dance, Ladies Dance & Zumba, Wedding & Corporate Choreography, and Studio Rental.",
       },
       { property: "og:title", content: "SM Dance Academy | Cuffe Parade, Mumbai" },
       {
@@ -1368,7 +1400,7 @@ function SmDanceAcademyPage() {
           font-weight: 700;
         }
 
-        /* Awards & Big Stages Cards */
+        /* Special Event & Awards Cards */
         .sm-awards-grid {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1383,10 +1415,15 @@ function SmDanceAcademyPage() {
           cursor: pointer;
           text-align: left;
           padding: 0;
-          transition: transform 0.22s ease, box-shadow 0.22s ease;
+          text-decoration: none;
+          color: inherit;
+          display: flex;
+          flex-direction: column;
+          transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
         }
 
         .sm-award-card:hover {
+          border-color: var(--gold);
           transform: translateY(-3px);
           box-shadow: 0 16px 34px rgba(20, 33, 61, 0.08);
         }
@@ -1407,6 +1444,11 @@ function SmDanceAcademyPage() {
 
         .sm-award-body {
           padding: 1.35rem;
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+          justify-content: space-between;
+          gap: 0.85rem;
         }
 
         .sm-award-body small {
@@ -1890,7 +1932,7 @@ function SmDanceAcademyPage() {
           transform: translateY(-2px);
         }
 
-        /* Mobile Bottom Action Bar (like reference screenshot) */
+        /* Mobile Bottom Action Bar */
         .sm-mobile-bottom-bar {
           display: none;
           position: fixed;
@@ -2072,7 +2114,7 @@ function SmDanceAcademyPage() {
         />
       )}
 
-      {/* Header — Zero Gap, Clean Brand + Menu Toggle on Mobile */}
+      {/* Header */}
       <header className="sm-navbar">
         <div className="sm-container sm-navbar-inner">
           <button
@@ -2245,7 +2287,7 @@ function SmDanceAcademyPage() {
                 </p>
                 <h1>Dance classes that build confidence on stage.</h1>
                 <p className="sm-hero-desc">
-                  Kids Dance, Adult Dance, Ladies Dance, Zumba &amp; Private Coaching led by{" "}
+                  Kids Dance, Adult Dance, Ladies Dance, Zumba &amp; Event Choreography led by{" "}
                   <strong>Maddy Kasare</strong>.{" "}
                   <strong>Book your free demo class today.</strong>
                 </p>
@@ -2408,7 +2450,7 @@ function SmDanceAcademyPage() {
             </div>
           </div>
 
-          {/* Stats Strip + 3 Segregated Program Categories ("More than dance") */}
+          {/* Stats Strip + 3 Segregated Program Categories */}
           <section className="sm-section">
             <div className="sm-container">
               <div className="sm-stats-strip">
@@ -2504,8 +2546,71 @@ function SmDanceAcademyPage() {
             </div>
           </section>
 
+          {/* Special Event & Show Choreography (Wedding, School Annual, Corporate Shows) */}
+          <section className="sm-section sm-section-alt" id="event-choreography">
+            <div className="sm-container">
+              <div className="sm-section-top">
+                <div>
+                  <p className="sm-kicker">
+                    <span className="sm-kicker-line" />
+                    Custom Productions &amp; Events
+                  </p>
+                  <h2 className="sm-section-title">
+                    Wedding, school annual &amp; corporate choreography
+                  </h2>
+                  <p className="sm-section-sub">
+                    End-to-end song editing, rehearsals, and stage direction led by Maddy
+                    Kasare.
+                  </p>
+                </div>
+                <a
+                  href={buildWhatsAppUrl(
+                    "Hello SM Dance Academy, I would like to enquire about Event / Show Choreography.",
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sm-btn-outline"
+                >
+                  Enquire for events →
+                </a>
+              </div>
+
+              <div className="sm-awards-grid">
+                {specialEventChoreography.map((ev) => (
+                  <a
+                    key={ev.title}
+                    href={buildWhatsAppUrl(ev.whatsappMsg)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="sm-award-card"
+                  >
+                    <div className="sm-award-img">
+                      <img src={ev.image} alt={ev.title} loading="lazy" />
+                    </div>
+                    <div className="sm-award-body">
+                      <div>
+                        <small>{ev.tag}</small>
+                        <h3>{ev.title}</h3>
+                        <p>{ev.description}</p>
+                      </div>
+                      <span
+                        style={{
+                          fontSize: "0.84rem",
+                          fontWeight: 700,
+                          color: "var(--navy)",
+                        }}
+                      >
+                        Book on WhatsApp →
+                      </span>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </section>
+
           {/* Awards & Big Stages */}
-          <section className="sm-section sm-section-alt">
+          <section className="sm-section">
             <div className="sm-container">
               <div className="sm-section-top">
                 <div>
@@ -2536,9 +2641,11 @@ function SmDanceAcademyPage() {
                       <img src={item.src} alt={item.title} loading="lazy" />
                     </div>
                     <div className="sm-award-body">
-                      <small>{item.year}</small>
-                      <h3>{item.title}</h3>
-                      <p>{item.description}</p>
+                      <div>
+                        <small>{item.year}</small>
+                        <h3>{item.title}</h3>
+                        <p>{item.description}</p>
+                      </div>
                     </div>
                   </button>
                 ))}
@@ -2547,7 +2654,7 @@ function SmDanceAcademyPage() {
           </section>
 
           {/* See Them Perform (Videos) */}
-          <section className="sm-section">
+          <section className="sm-section sm-section-alt">
             <div className="sm-container">
               <div className="sm-section-top">
                 <div>
@@ -2592,7 +2699,7 @@ function SmDanceAcademyPage() {
           </section>
 
           {/* About Maddy Kasare (/master.jpg) */}
-          <section className="sm-section sm-section-alt" id="about-master">
+          <section className="sm-section" id="about-master">
             <div className="sm-container sm-master-grid">
               <div className="sm-master-photo-wrap">
                 <div className="sm-master-photo">
@@ -2619,15 +2726,15 @@ function SmDanceAcademyPage() {
                 >
                   Maddy Kasare leads SM Dance Academy in Cuffe Parade, Mumbai with a focus on
                   musicality, discipline, and stage-ready confidence. From young kids stepping
-                  onto the dance floor for the first time to ladies’ fitness batches and
-                  intensive private coaching, every session is crafted to bring out each
-                  dancer’s best.
+                  onto the dance floor for the first time to ladies’ fitness batches,
+                  weddings, school annual days, and corporate productions, every routine is
+                  crafted to bring out each dancer’s best.
                 </p>
 
                 <ul className="sm-master-bullets">
                   <li>Founder &amp; Lead Choreographer at SM Dance Academy</li>
                   <li>Kids, Adults, Ladies Dance &amp; Zumba Specialist</li>
-                  <li>1-on-1 Studio, Home &amp; Online Private Coaching</li>
+                  <li>Wedding, School Annual &amp; Corporate Show Choreographer</li>
                 </ul>
 
                 <div className="sm-hero-buttons">
@@ -2651,7 +2758,7 @@ function SmDanceAcademyPage() {
           </section>
 
           {/* Reviews Section */}
-          <section className="sm-section">
+          <section className="sm-section sm-section-alt">
             <div className="sm-container">
               <div className="sm-section-top">
                 <div>
@@ -2682,7 +2789,7 @@ function SmDanceAcademyPage() {
           </section>
 
           {/* Single Branch Section */}
-          <section className="sm-section sm-section-alt">
+          <section className="sm-section">
             <div className="sm-container">
               <div className="sm-section-top">
                 <div>
@@ -2817,8 +2924,8 @@ function SmDanceAcademyPage() {
                 </p>
                 <h1 className="sm-section-title">Classes, Timings &amp; Fees</h1>
                 <p className="sm-section-sub">
-                  Choose between Regular Monthly Classes, 1-on-1 Private Coaching, or Weekend
-                  Special Private Batches.
+                  Choose between Regular Monthly Classes, 1-on-1 Private Coaching, Weekend
+                  Special Batches, or Event Choreography.
                 </p>
               </div>
             </div>
@@ -2959,6 +3066,43 @@ function SmDanceAcademyPage() {
                       style={{ width: "100%", justifyContent: "center" }}
                     >
                       Enquire on WhatsApp
+                    </a>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Category 4: Event & Show Choreography */}
+            <section className="sm-fee-category">
+              <div className="sm-fee-header">
+                <h3>4. Event &amp; Show Choreography</h3>
+                <span className="sm-fee-badge">Custom Packages · Studio or On-Site</span>
+              </div>
+
+              <div className="sm-fee-cards">
+                {specialEventChoreography.map((ev) => (
+                  <div key={ev.title} className="sm-fee-item">
+                    <div>
+                      <strong>{ev.title}</strong>
+                      <p
+                        style={{
+                          margin: "0.45rem 0",
+                          fontSize: "0.85rem",
+                          color: "var(--ink-muted)",
+                          lineHeight: 1.5,
+                        }}
+                      >
+                        {ev.description}
+                      </p>
+                    </div>
+                    <a
+                      href={buildWhatsAppUrl(ev.whatsappMsg)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="sm-btn-outline"
+                      style={{ width: "100%", justifyContent: "center" }}
+                    >
+                      Get Custom Quote
                     </a>
                   </div>
                 ))}
@@ -3220,9 +3364,9 @@ function SmDanceAcademyPage() {
                 </label>
 
                 <label className="sm-field">
-                  <span>Class Category *</span>
+                  <span>Class / Choreography Category *</span>
                   <select name="batchCategory" required defaultValue="">
-                    <option value="">Choose a class</option>
+                    <option value="">Choose a category</option>
                     <option value="Kids Dance (₹1,200/month)">
                       Kids Dance (₹1,200/month)
                     </option>
@@ -3240,6 +3384,13 @@ function SmDanceAcademyPage() {
                     </option>
                     <option value="Weekend Special Private Batch">
                       Weekend Special Private Batch
+                    </option>
+                    <option value="Wedding Choreography">Wedding Choreography</option>
+                    <option value="School Annual Choreography">
+                      School Annual Choreography
+                    </option>
+                    <option value="Corporate Shows Choreography">
+                      Corporate Shows Choreography
                     </option>
                   </select>
                 </label>
@@ -3260,7 +3411,9 @@ function SmDanceAcademyPage() {
                     <option value="Saturday + Sunday (Weekend Batch)">
                       Saturday + Sunday (Weekend Batch)
                     </option>
-                    <option value="Flexible Private Slot">Flexible Private Slot</option>
+                    <option value="Flexible Private / Event Slot">
+                      Flexible Private / Event Slot
+                    </option>
                   </select>
                 </label>
 
@@ -3338,9 +3491,11 @@ function SmDanceAcademyPage() {
                     <img src={ach.src} alt={ach.title} loading="lazy" />
                   </div>
                   <div className="sm-award-body">
-                    <small>{ach.year}</small>
-                    <h3>{ach.title}</h3>
-                    <p>{ach.description}</p>
+                    <div>
+                      <small>{ach.year}</small>
+                      <h3>{ach.title}</h3>
+                      <p>{ach.description}</p>
+                    </div>
                   </div>
                 </button>
               ))}
@@ -3375,9 +3530,11 @@ function SmDanceAcademyPage() {
                     <img src={slide.src} alt={slide.title} loading="lazy" />
                   </div>
                   <div className="sm-award-body">
-                    <small>{slide.tag}</small>
-                    <h3>{slide.title}</h3>
-                    <p>{slide.caption}</p>
+                    <div>
+                      <small>{slide.tag}</small>
+                      <h3>{slide.title}</h3>
+                      <p>{slide.caption}</p>
+                    </div>
                   </div>
                 </button>
               ))}
